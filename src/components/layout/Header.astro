@@ -99,7 +99,7 @@ const isCurrent = (href: string) => href === homeHref(locale) ? currentPath === 
 
     <div class="site-header__actions">
       {alternatePath && <a class="site-header__language" href={alternatePath} hreflang={alternateLocale} lang={alternateLocale} aria-label={locale === "en" ? "Български" : "English"}>{locale === "en" ? "BG" : "EN"}</a>}
-      <Button class="site-header__cta" href={ctaHref} hreflang={locale === "en" ? "bg" : undefined} size="sm">{ctaLabel}</Button>
+      <Button class="site-header__cta" href={routeHref(ctaHref, locale)} hreflang={fallbackLanguage(ctaHref, locale)} size="sm">{ctaLabel}</Button>
     </div>
 
     <details class="mobile-nav">
@@ -131,7 +131,7 @@ const isCurrent = (href: string) => href === homeHref(locale) ? currentPath === 
             </li>
           ))}
         </ul>
-        <Button class="mobile-nav__cta" href={ctaHref} hreflang={locale === "en" ? "bg" : undefined}>{ctaLabel}</Button>
+        <Button class="mobile-nav__cta" href={routeHref(ctaHref, locale)} hreflang={fallbackLanguage(ctaHref, locale)}>{ctaLabel}</Button>
       </nav>
     </details>
   </div>
