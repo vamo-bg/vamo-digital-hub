@@ -70,6 +70,20 @@ export const englishBlogSlugs: Readonly<Record<string, string>> = {
   'kak-da-izgradim-lichen-brand-i-da-pozitsionirame-uslugite-si': 'personal-brand-and-services',
 };
 
+const translatedExpertIds = [
++  'gergana-ivanova',
+  'ivan-uzunov',
+  'magdelena-ilieva',
+  'metodi-iliev',
+  'adriana-krasteva',
+  'aleksandar-stepanov',
+  'blagoy-goshev',
+  'radostin-dimitrov',
+  'valentina-fidanova-kolarova',
+  'desislava-malinova',
+  'diana-pavlova',
+];
+
 const translatedPaths = [
   { bg: '/', en: '/en/' },
   { bg: '/za-nas/', en: '/en/about/' },
@@ -77,12 +91,15 @@ const translatedPaths = [
   { bg: '/sertifikati/', en: '/en/certificates/' },
   { bg: '/zapochni-ottuk/', en: '/en/start-here/' },
   { bg: '/referentsii/', en: '/en/references/' },
-  { bg: '/ekspertna-mrezha/gergana-ivanova/', en: '/en/experts/gergana-ivanova/' },
   { bg: '/kak-rabotim/', en: '/en/how-we-work/' },
   { bg: '/resheniya/', en: '/en/solutions/' },
   { bg: '/portfolio/', en: '/en/portfolio/' },
   { bg: '/kontakti/', en: '/en/contact/' },
   { bg: '/blog/', en: '/en/blog/' },
+  ...translatedExpertIds.map((id) => ({
+    bg: '/ekspertna-mrezha/' + id + '/',
+    en: '/en/experts/' + id + '/',
+  })),
   ...Object.entries(englishServiceSlugs).map(([id, slug]) => ({
     bg: '/resheniya/' + id + '/',
     en: '/en/solutions/' + slug + '/',

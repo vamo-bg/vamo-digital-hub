@@ -4,7 +4,7 @@ import { getLocale, localize, fallbackLanguage, routeHref } from "../../lib/i18n
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 
 interface Props {
   expert: CollectionEntry<'eksperti'>;
@@ -12,7 +12,9 @@ interface Props {
 
 const { expert } = Astro.props;
 const profilePath = `/ekspertna-mrezha/${expert.id}/`;
-const { name, role, shortBio, photo, photoAlt } = expert.data;
+const translatedExpert = locale === 'en' ? await getEntry('expertsEn', expert.id) : undefined;
+const profile = translatedExpert?.data.active && !translatedExpert.data.draft ? translatedExpert : expert;
+const { name, role, shortBio, photo, photoAlt } = profile.data;
 ---
 
 <article class="expert-card">
