@@ -9,8 +9,9 @@ import { missionCopy } from "../data/mission.en";
 import { certificatesCopy } from "../data/certificates.en";
 import { startCopy } from "../data/start.en";
 import { referencesCopy } from "../data/references.en";
+import { expertCopy } from "../data/experts.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy };
 
 export type Locale = "bg" | "en";
 
@@ -76,6 +77,7 @@ const translatedPaths = [
   { bg: '/sertifikati/', en: '/en/certificates/' },
   { bg: '/zapochni-ottuk/', en: '/en/start-here/' },
   { bg: '/referentsii/', en: '/en/references/' },
+  { bg: '/ekspertna-mrezha/gergana-ivanova/', en: '/en/experts/gergana-ivanova/' },
   { bg: '/kak-rabotim/', en: '/en/how-we-work/' },
   { bg: '/resheniya/', en: '/en/solutions/' },
   { bg: '/portfolio/', en: '/en/portfolio/' },

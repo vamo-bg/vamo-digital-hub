@@ -55,7 +55,7 @@ const articleSchema = {
   ...(cover ? { image: new URL(cover.src, siteOrigin).href } : {}),
   datePublished: pubDate.toISOString(), dateModified: displayDate.toISOString(),
   author: articleAuthor
-    ? { '@type': 'Person', name: t(articleAuthor.data.name), url: new URL(`/ekspertna-mrezha/${articleAuthor.id}/`, Astro.url).href }
+    ? { '@type': 'Person', name: t(articleAuthor.data.name), url: new URL(routeHref(`/ekspertna-mrezha/${articleAuthor.id}/`, locale), Astro.site ?? Astro.url).href }
     : { '@type': 'Organization', name: t(authorName) },
   publisher: { '@type': 'Organization', name: 'VAMO' },
   inLanguage: locale,

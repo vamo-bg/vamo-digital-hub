@@ -1,5 +1,5 @@
 ---
-import { getLocale, localize } from "../../lib/i18n";
+import { getLocale, localize, fallbackLanguage, routeHref } from "../../lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -11,11 +11,12 @@ interface Props {
 }
 
 const { expert } = Astro.props;
+const profilePath = `/ekspertna-mrezha/${expert.id}/`;
 const { name, role, shortBio, photo, photoAlt } = expert.data;
 ---
 
 <article class="expert-card">
-  <a class="expert-card__link" href={`/ekspertna-mrezha/${expert.id}/`} hreflang={locale === "en" ? "bg" : undefined}>
+  <a class="expert-card__link" href={routeHref(profilePath, locale)} hreflang={fallbackLanguage(profilePath, locale)}>
     <div class="expert-card__media">
       {photo ? (
         <Image

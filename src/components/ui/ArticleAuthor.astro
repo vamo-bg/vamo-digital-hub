@@ -1,5 +1,5 @@
 ---
-import { getLocale, localize, fallbackLanguage } from "../../lib/i18n";
+import { getLocale, localize, fallbackLanguage, routeHref } from "../../lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { id, name, role, shortBio, photo, photoAlt } = Astro.props;
+const profilePath = `/ekspertna-mrezha/${id}/`;
 ---
 
 <aside class="article-author" aria-label={t("Автор") + ": " + t(name)}>
@@ -25,7 +26,7 @@ const { id, name, role, shortBio, photo, photoAlt } = Astro.props;
     <p class="article-author__role">{t(role)}</p>
     <p class="article-author__bio">{t(shortBio)}</p>
   </div>
-  <a href={`/ekspertna-mrezha/${id}/`} hreflang={fallbackLanguage("/ekspertna-mrezha/" + id + "/", locale)}>{t("Вижте профила")} <span aria-hidden="true">→</span></a>
+  <a href={routeHref(profilePath, locale)} hreflang={fallbackLanguage(profilePath, locale)}>{t("Вижте профила")} <span aria-hidden="true">→</span></a>
 </aside>
 
 <style>

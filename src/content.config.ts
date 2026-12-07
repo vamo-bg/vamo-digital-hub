@@ -310,8 +310,8 @@ const projectCollection = (base: string) => defineCollection({
 const portfolio = projectCollection('./src/content/portfolio');
 const portfolioEn = projectCollection('./src/content/portfolio-en');
 
-const eksperti = defineCollection({
-  loader: glob({ base: './src/content/eksperti', pattern: contentPattern }),
+const expertCollection = (base: string) => defineCollection({
+  loader: glob({ base, pattern: contentPattern }),
   schema: ({ image }) =>
     z.object({
       name: z.string().min(1),
@@ -331,6 +331,9 @@ const eksperti = defineCollection({
       draft,
     }),
 });
+
+const eksperti = expertCollection('./src/content/eksperti');
+const expertsEn = expertCollection('./src/content/experts-en');
 
 const blogCollection = (base: string) => defineCollection({
   loader: glob({ base, pattern: contentPattern }),
@@ -407,6 +410,7 @@ export const collections = {
   portfolio,
   portfolioEn,
   eksperti,
+  expertsEn,
   blog,
   blogEn,
   sertifikati,

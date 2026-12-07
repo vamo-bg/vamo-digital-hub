@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getLocale, localize } from '../../lib/i18n';
 
 import ProjectArchiveCard from '../ui/ProjectArchiveCard.astro';
 
@@ -11,14 +12,16 @@ interface Props {
 }
 
 const { expertName, projects, clientNames, serviceNames } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 ---
 
 {projects.length > 0 && (
   <section class="expert-projects" aria-labelledby="expert-projects-title">
     <div class="expert-projects__inner">
       <header class="expert-projects__heading">
-        <h2 id="expert-projects-title">Проекти с участието на {expertName}</h2>
-        <p>Конкретни реализации, в които тази експертиза е част от работата по задачата.</p>
+        <h2 id="expert-projects-title">{locale === 'en' ? `Selected projects with ${expertName}` : `Проекти с участието на ${expertName}`}</h2>
+        <p>{t('Конкретни реализации, в които тази експертиза е част от работата по задачата.')}</p>
       </header>
       <div class="expert-projects__grid">
         {projects.map((project, index) => (
@@ -27,7 +30,8 @@ const { expertName, projects, clientNames, serviceNames } = Astro.props;
             clientName={project.data.clientId ? clientNames[project.data.clientId] ?? project.data.clientId : undefined}
             serviceNames={project.data.serviceIds
               .map((id) => serviceNames[id])
-              .filter((name): name is string => name !== undefined)}
+              .filter((name): name is string => name !== undefined)
+              .map(t)}
             featured={index === 0}
             preview={project.data.draft}
           />

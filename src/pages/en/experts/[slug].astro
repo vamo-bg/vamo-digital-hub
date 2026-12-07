@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import ExpertProfilePage from '../../../components/sections/ExpertProfilePage.astro';
+
+export async function getStaticPaths() {
+  const experts = await getCollection('expertsEn', ({ data }) => data.active && !data.draft);
+  return experts.map((expert) => ({
+    params: { slug: expert.id },
+    props: { expert },
+  }));
+}
+
+const { expert } = Astro.props;
+---
+
+<ExpertProfilePage expert={expert} />
