@@ -6,8 +6,9 @@ import { blogCopy } from "../data/blog.en";
 import { processCopy } from "../data/process.en";
 import { aboutCopy } from "../data/about.en";
 import { missionCopy } from "../data/mission.en";
+import { certificatesCopy } from "../data/certificates.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy };
 
 export type Locale = "bg" | "en";
 
@@ -70,6 +71,7 @@ const translatedPaths = [
   { bg: '/', en: '/en/' },
   { bg: '/za-nas/', en: '/en/about/' },
   { bg: '/misiya/', en: '/en/mission/' },
+  { bg: '/sertifikati/', en: '/en/certificates/' },
   { bg: '/kak-rabotim/', en: '/en/how-we-work/' },
   { bg: '/resheniya/', en: '/en/solutions/' },
   { bg: '/portfolio/', en: '/en/portfolio/' },

@@ -44,7 +44,7 @@ const sorted = [...items].sort((a, b) => (a.data.order ?? 99) - (b.data.order ??
           </div>
           <div class="certificate-card__meta">
             {item.data.year && <span>{item.data.year}</span>}
-            <a href={item.data.pdfHref} target="_blank" rel="noreferrer" hreflang={locale === 'en' ? 'bg' : undefined}>{t('Виж документа')} <span aria-hidden="true">↗</span></a>
+            <a href={item.data.pdfHref} target="_blank" rel="noreferrer" hreflang={locale === 'en' && item.data.audience === 'company' ? 'bg' : undefined}>{t('Виж документа')} <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       ))}
