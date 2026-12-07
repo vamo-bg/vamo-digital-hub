@@ -31,7 +31,6 @@ $CONFIG = [
     // писмото в спам, защото не минава SPF проверката на домейна му.
     'from'       => 'no-reply@vamo.bg',
     'from_name'  => 'VAMO',
-    'thanks_url' => '/thanks/',
     'rate_limit' => 10,
     // Солта е обфускация, не сигурност: стои в публичния JS и е обратима.
     // Спира ботовете, които пращат суров POST без да изпълняват JS.
@@ -43,6 +42,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     exit('Method Not Allowed');
 }
+
+function inquiry_locale(): string
+{
+    return ($_POST['locale'] ?? null) === 'en' ? 'en' : 'bg';
+}
+
+$english = inquiry_locale() === 'en';
+$thanks_url = $english ? '/en/thanks/' : '/thanks/';
 
 /**
  * Папка извън webroot-а. Съдържа запитванията, затова не бива да е достъпна
@@ -98,7 +105,16 @@ function silent_drop(string $reason, string $url): void
 /** HTML е изцяло от PHP, за да се вижда грешката и при спрян JavaScript. */
 function human_error(string $code, int $status = 422): void
 {
-    $messages = [
+    $locale = inquiry_locale();
+    $english = $locale === 'en';
+    $messages = $english ? [
+        'consent' => 'Please confirm that we may use your information to respond.',
+        'required' => 'Please enter your name and phone number.',
+        'email' => 'Please enter a valid email address.',
+        'length' => 'One of the fields exceeds the maximum length.',
+        'rate' => 'Too many enquiries from this connection. Please try again later or give us a call.',
+        'send' => 'We couldn’t send your enquiry. Please try again or give us a call.',
+    ] : [
         'consent' => 'Моля, отметнете съгласието за обработка на данните.',
         'required' => 'Моля, попълнете име и телефон.',
         'email' => 'Имейл адресът изглежда невалиден.',
@@ -113,20 +129,33 @@ function human_error(string $code, int $status = 422): void
     $phone = $escape(is_scalar($_POST['phone'] ?? null) ? $_POST['phone'] : '');
     $details = $escape(is_scalar($_POST['message'] ?? null) ? $_POST['message'] : '');
     $checked = !empty($_POST['consent']) ? ' checked' : '';
+    $title = $english ? 'Review your enquiry' : 'Поправете запитването';
+    $contact_url = $english ? '/en/contact/' : '/kontakti/';
+    $back = $english ? 'Back to contact' : 'Към страницата за контакт';
+    $name_label = $english ? 'Name and organisation' : 'Име и организация';
+    $email_label = $english ? 'Email (optional)' : 'Имейл (по желание)';
+    $phone_label = $english ? 'Phone' : 'Телефон';
+    $details_label = $english ? 'What can we help with?' : 'Каква е задачата?';
+    $consent = $english
+        ? 'I agree that VAMO may use my information to respond to my enquiry.'
+        : 'Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването.';
+    $privacy = $english ? 'Privacy policy (in Bulgarian)' : 'Политика за поверителност';
+    $privacy_language = $english ? ' hreflang="bg"' : '';
+    $submit = $english ? 'Send enquiry' : 'Изпратете запитването';
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
-    echo '<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Поправете запитването — VAMO</title>';
+    echo '<!doctype html><html lang="' . $locale . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $title . ' — VAMO</title>';
     echo '<style>body{margin:0;background:#faf9f7;color:#111;font:1rem/1.6 system-ui,sans-serif}main{width:min(100% - 2rem,42rem);margin:4rem auto}a{color:#b91c1c}form{display:grid;gap:1rem;margin-top:2rem}label{display:grid;gap:.35rem;font-weight:600}input,textarea{box-sizing:border-box;width:100%;min-height:2.75rem;padding:.65rem;border:1px solid #57564f;border-radius:.25rem;background:#fff;font:inherit}textarea{min-height:8rem}.error{padding:1rem;border-left:3px solid #e3061a;background:#fef2f2}.consent{display:flex;align-items:start;gap:.75rem;font-weight:400}.consent input{width:1.25rem;min-height:1.25rem;margin-top:.2rem}button{min-height:2.75rem;justify-self:start;padding:.6rem 1.2rem;border:0;border-radius:.25rem;background:#e3061a;color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}</style></head><body><main>';
-    echo '<a href="/kontakti/">← Към страницата за контакт</a><h1>Поправете запитването</h1><p class="error" role="alert">' . $escape($message) . '</p>';
-    echo '<form action="/kontakt.php" method="post"><label>Име и организация<input name="name" autocomplete="name" required value="' . $name . '"></label>';
-    echo '<label>Имейл (по желание)<input type="email" name="email" autocomplete="email" value="' . $email . '"></label>';
-    echo '<label>Телефон<input type="tel" name="phone" autocomplete="tel" required value="' . $phone . '"></label>';
-    echo '<label>Каква е задачата?<textarea name="message">' . $details . '</textarea></label>';
+    echo '<a href="' . $contact_url . '">← ' . $back . '</a><h1>' . $title . '</h1><p class="error" role="alert">' . $escape($message) . '</p>';
+    echo '<form action="/kontakt.php" method="post"><input type="hidden" name="locale" value="' . $locale . '"><label>' . $name_label . '<input name="name" autocomplete="name" required value="' . $name . '"></label>';
+    echo '<label>' . $email_label . '<input type="email" name="email" autocomplete="email" value="' . $email . '"></label>';
+    echo '<label>' . $phone_label . '<input type="tel" name="phone" autocomplete="tel" required value="' . $phone . '"></label>';
+    echo '<label>' . $details_label . '<textarea name="message">' . $details . '</textarea></label>';
     echo '<div class="trap" aria-hidden="true"><input name="hp_fax" tabindex="-1" autocomplete="off"><input name="hp_website" tabindex="-1" autocomplete="off"><input name="hp_address_3" tabindex="-1" autocomplete="off"></div>';
-    echo '<label class="consent"><input type="checkbox" name="consent" value="1" required' . $checked . '><span>Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването. <a href="/politika-za-poveritelnost/">Политика за поверителност</a></span></label>';
-    echo '<button type="submit">Изпратете запитването</button></form></main></body></html>';
+    echo '<label class="consent"><input type="checkbox" name="consent" value="1" required' . $checked . '><span>' . $consent . ' <a href="/politika-za-poveritelnost/"' . $privacy_language . '>' . $privacy . '</a></span></label>';
+    echo '<button type="submit">' . $submit . '</button></form></main></body></html>';
     exit;
 }
 
@@ -173,7 +202,7 @@ function clean(string $value, bool $strip_newlines = true): string
 // би ги попълнило и би блокирало реални хора.
 foreach (['hp_fax', 'hp_website', 'hp_address_3'] as $trap) {
     if (!empty($_POST[$trap])) {
-        silent_drop('honeypot', $CONFIG['thanks_url']);
+        silent_drop('honeypot', $thanks_url);
     }
 }
 
@@ -293,21 +322,23 @@ if (!$sent && !$saved) {
 // Отговорът се насочва към office@vamo.bg, за да може човекът просто да
 // натисне „Отговор" и да продължи разговора.
 if ($email !== '' && !$flags) {
-    $ack = "Здравейте, {$name},\n\n"
+    $ack = ($english
+         ? "Hello {$name},\n\nWe’ve received your enquiry and will be in touch.\n\nHere’s what you sent us:\n"
+         : "Здравейте, {$name},\n\n"
          . "Получихме вашето запитване и ще се свържем с вас.\n\n"
-         . "Ето какво ни изпратихте:\n"
+         . "Ето какво ни изпратихте:\n")
          . str_repeat('-', 46) . "\n"
-         . 'Телефон: ' . $phone . "\n"
+         . ($english ? 'Phone: ' : 'Телефон: ') . $phone . "\n"
          . ($message !== '' ? "\n" . $message . "\n" : '')
          . str_repeat('-', 46) . "\n\n"
-         . "Ако искате да допълните нещо, просто отговорете на това писмо.\n\n"
+         . ($english ? "If you’d like to add anything, just reply to this email.\n\n" : "Ако искате да допълните нещо, просто отговорете на това писмо.\n\n")
          . "VAMO\n"
          . "office@vamo.bg · 089 918 0790\n"
-         . "https://vamo.bg/\n";
+         . ($english ? "https://vamo.bg/en/\n" : "https://vamo.bg/\n");
 
     @mail(
         $email,
-        '=?UTF-8?B?' . base64_encode('Получихме вашето запитване — VAMO') . '?=',
+        '=?UTF-8?B?' . base64_encode($english ? 'We’ve received your enquiry — VAMO' : 'Получихме вашето запитване — VAMO') . '?=',
         $ack,
         implode("\r\n", [
             'From: ' . $from,
@@ -320,4 +351,4 @@ if ($email !== '' && !$flags) {
 
 // Запитването е записано на хостинга, така че дори при отказ на пощата не е
 // изгубено. Затова човекът вижда благодарствената страница, вместо грешка.
-redirect($CONFIG['thanks_url']);
+redirect($thanks_url);

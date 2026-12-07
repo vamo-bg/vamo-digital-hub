@@ -1,0 +1,705 @@
+---
+import { getLocale, localize, homeHref, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+
+import ProductionSheet from './ProductionSheet.astro';
+import ProjectCoda from './ProjectCoda.astro';
+import ProjectFrames from './ProjectFrames.astro';
+import ProjectLead from './ProjectLead.astro';
+import ProjectVideos from './ProjectVideos.astro';
+import ProofChapter from './ProofChapter.astro';
+import Button from '../ui/Button.astro';
+import NetworkPattern from '../ui/NetworkPattern.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ivanFirst } from '../../lib/expert-order';
+import { projectPosterUrl, projectVideoId } from '../../lib/project-poster';
+import sixtyYearsPirinOgImage from '../../assets/og/portfolio/60-godini-natsionalen-park-pirin.jpg';
+import digitalnaKartaPirinOgImage from '../../assets/og/portfolio/digitalna-karta-pirin.jpg';
+import gameOfBusinessOgImage from '../../assets/og/portfolio/game-of-business.jpg';
+import heatsafeOgImage from '../../assets/og/portfolio/heatsafe-logistika-i-moderirane.jpg';
+import hisarlakaOgImage from '../../assets/og/portfolio/hisarlaka-inteligenten-turizam.jpg';
+import kamBadeshtetoOgImage from '../../assets/og/portfolio/kam-badeshteto-logistika-vei.jpg';
+import kartalaBelitsaOgImage from '../../assets/og/portfolio/kartala-belitsa.jpg';
+import kartalaPrimaInvestOgImage from '../../assets/og/portfolio/kartala-prima-invest.jpg';
+import merkiPrevenciaOgImage from '../../assets/og/portfolio/merki-prevencia-navodnenia.jpg';
+import obshtestvenoObsazhdaneOgImage from '../../assets/og/portfolio/obshtestveno-obsazhdane-strumyani.jpg';
+import otgovornoOgImage from '../../assets/og/portfolio/otgovorno-otglezhdane-sandanski.jpg';
+import peperuditeOgImage from '../../assets/og/portfolio/peperudite-na-belasica-kniga.jpg';
+import pirinFilmsOgImage from '../../assets/og/portfolio/pirin-15-nauchnopopulyarni-filma.jpg';
+import planinskiZnatsiOgImage from '../../assets/og/portfolio/planinski-znatsi-platforma.jpg';
+import socialInteractionOgImage from '../../assets/og/portfolio/sotsialni-antropologichni-efekti-digitalna-interaktsia.jpg';
+import visotaOgImage from '../../assets/og/portfolio/visota-reklamni-materiali.jpg';
+import sandanskiShareImage from '../../assets/portfolio/otgovorno-otglezhdane-sandanski/gallery-02.jpg';
+
+const projectOgImages = {
+  '60-godini-natsionalen-park-pirin': sixtyYearsPirinOgImage,
+  'digitalna-karta-pirin': digitalnaKartaPirinOgImage,
+  'game-of-business': gameOfBusinessOgImage,
+  'heatsafe-logistika-i-moderirane': heatsafeOgImage,
+  'hisarlaka-inteligenten-turizam': hisarlakaOgImage,
+  'kam-badeshteto-logistika-vei': kamBadeshtetoOgImage,
+  'kartala-belitsa': kartalaBelitsaOgImage,
+  'kartala-prima-invest': kartalaPrimaInvestOgImage,
+  'merki-prevencia-navodnenia': merkiPrevenciaOgImage,
+  'obshtestveno-obsazhdane-strumyani': obshtestvenoObsazhdaneOgImage,
+  'otgovorno-otglezhdane-sandanski': otgovornoOgImage,
+  'peperudite-na-belasica-kniga': peperuditeOgImage,
+  'pirin-15-nauchnopopulyarni-filma': pirinFilmsOgImage,
+  'planinski-znatsi-platforma': planinskiZnatsiOgImage,
+  'sotsialni-antropologichni-efekti-digitalna-interaktsia': socialInteractionOgImage,
+  'visota-reklamni-materiali': visotaOgImage,
+} as const;
+
+interface Props {
+  project: CollectionEntry<"portfolio"> | CollectionEntry<"portfolioEn">;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const posterId = projectVideoId(project.data);
+const posterUrl = !project.data.coverImage && posterId ? projectPosterUrl(posterId) : undefined;
+const projectOgImage = projectOgImages[project.id as keyof typeof projectOgImages];
+// Use text-free images for sharing when the original cover carries Bulgarian copy.
+const englishShareImages: Record<string, ImageMetadata | undefined> = {
+  'peperudite-na-belasica-kniga': undefined,
+  'otgovorno-otglezhdane-sandanski': sandanskiShareImage,
+};
+const englishShareImage = Object.hasOwn(englishShareImages, project.id)
+  ? englishShareImages[project.id]
+  : project.data.coverImage;
+const {
+  title,
+  seoTitle,
+  seoDescription,
+  clientId,
+  description,
+  coverImage,
+  coverPresentation,
+  coverAlt,
+  year,
+  location,
+  projectType,
+  status,
+  serviceIds,
+  lead,
+  leadImage,
+  leadImageAlt,
+  overview,
+  task,
+  deliverables,
+  outcome,
+  closingPlacement,
+  resultSummary,
+  results,
+  expertIds,
+  gallery,
+  externalLinks,
+  videos,
+  referenceDocuments,
+  review,
+  draft,
+} = project.data;
+
+const allClients = await getCollection('clients');
+const client = allClients.find((c) => c.id === clientId);
+
+const allServices = await getCollection(locale === 'en' ? 'solutionsEn' : 'resheniya');
+const services = allServices
+  .filter((s) => serviceIds.includes(s.id))
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0))
+  .map((service) => ({ id: service.id, title: service.data.title }));
+
+const allExperts = await getCollection(
+  'eksperti',
+  ({ data }) => !data.draft && data.active,
+);
+const experts = expertIds
+  .map((id) => allExperts.find((expert) => expert.id === id))
+  .filter((expert): expert is (typeof allExperts)[number] => expert !== undefined)
+  .sort(ivanFirst());
+
+/* ---------------------------------------------------------------------------
+ * Chapter resolution
+ *
+ * The page is a three-act dossier: an opening chapter about the work itself,
+ * a production sheet, and the proof. Which chapters exist and how the opening
+ * one is presented both follow from the material the entry actually carries,
+ * so one template serves a film, an exhibition, a platform, or five fields.
+ * ------------------------------------------------------------------------ */
+
+const videoPattern = /(youtube\.com|youtu\.be|vimeo\.com)/i;
+const videoLink = externalLinks.find((link) => videoPattern.test(link.url));
+const secondaryLink = externalLinks.find((link) => link !== externalLinks[0]);
+
+type LeadVariant = 'film' | 'exhibition' | 'platform' | 'editorial';
+
+const leadVariant: LeadVariant | null = overview
+  ? (lead ??
+    (videoLink || videos.length > 0
+      ? 'film'
+      : gallery.length >= 6
+        ? 'exhibition'
+        : externalLinks.length > 0
+          ? 'platform'
+          : 'editorial'))
+  : null;
+
+const isExhibitionLead = leadVariant === 'exhibition';
+
+/* Two or more images make the band, which is where the photography belongs.
+ * Promoting one of them to a full-width slot would only pick an arbitrary
+ * frame, so a single image is the one case the sheet illustrates itself. */
+const frameItems = gallery.length >= 2 ? gallery : [];
+const evidence = gallery.length === 1 ? gallery[0] : undefined;
+
+const showFrames = frameItems.length >= 2;
+
+const hasSheet =
+  Boolean(task) ||
+  deliverables.length > 0 ||
+  Boolean(outcome) ||
+  Boolean(resultSummary) ||
+  results.length > 0 ||
+  services.length > 0;
+const hasProof = referenceDocuments.length > 0 || Boolean(review);
+const hasCodaContext = Boolean(client) || experts.length > 0;
+
+/* Surfaces are assigned across the chapters that survived, not hardcoded per
+ * component, so no two light chapters can ever end up side by side. */
+type Tone = 'dark' | 'light';
+const chapterTones: { key: string; tone: Tone }[] = [
+  leadVariant ? { key: 'lead', tone: 'light' as Tone } : null,
+  hasSheet ? { key: 'sheet', tone: 'light' as Tone } : null,
+  showFrames && !isExhibitionLead ? { key: 'frames', tone: 'dark' as Tone } : null,
+  hasProof ? { key: 'proof', tone: 'light' as Tone } : null,
+  hasCodaContext ? { key: 'coda', tone: 'light' as Tone } : null,
+].filter((chapter): chapter is { key: string; tone: Tone } => chapter !== null);
+
+let lightCount = 0;
+const surfaces = new Map<string, 'cream' | 'muted'>();
+for (const chapter of chapterTones) {
+  if (chapter.tone === 'light') {
+    surfaces.set(chapter.key, lightCount % 2 === 0 ? 'cream' : 'muted');
+    lightCount += 1;
+  }
+}
+
+const lastChapter = chapterTones.at(-1);
+const codaPrecededByDark = !hasCodaContext && lastChapter?.tone === 'dark';
+
+const siteOrigin = new URL('/', Astro.site ?? Astro.url).href;
+const projectUrl = new URL(routeHref("/portfolio/" + project.id + "/", locale), Astro.site ?? Astro.url).href;
+
+/**
+ * Страницата описва свършена работа, не статия и не продукт. `CreativeWork` е
+ * типът, който казва точно това.
+ *
+ * `creator` сочи към записа за фирмата по `@id`, вместо да я описва наново.
+ * `contributor` са експертите 40+, които вече имат свой `Person` запис на техните
+ * страници — така двете се свързват в един граф, а не стоят като отделни
+ * острови.
+ *
+ * Полета се добавят само когато записът наистина ги носи.
+ */
+const projectSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  '@id': `${projectUrl}#project`,
+  name: title,
+  description,
+  url: projectUrl,
+  inLanguage: locale,
+  creator: { '@id': `${siteOrigin}#organization` },
+  ...(coverImage ? { image: new URL(coverImage.src, Astro.site ?? Astro.url).href } : {}),
+  ...(projectType ? { genre: projectType } : {}),
+  ...(location ? { locationCreated: { '@type': 'Place', name: location } } : {}),
+  ...(experts.length > 0
+    ? {
+        contributor: experts.map((expert) => ({
+          '@type': 'Person',
+          '@id':
+            new URL(`/ekspertna-mrezha/${expert.id}/`, Astro.site ?? Astro.url).href + '#person',
+          name: t(expert.data.name),
+        })),
+      }
+    : {}),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t("Начало"),
+      item: new URL(homeHref(locale), siteOrigin).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t("Портфолио"),
+      item: new URL(routeHref('/portfolio/', locale), siteOrigin).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: title,
+      item: projectUrl,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  canonical={projectUrl}
+  title={seoTitle ?? title}
+  description={seoDescription ?? description}
+  image={locale === 'en' ? englishShareImage : projectOgImage ?? coverImage}
+  noindex={draft}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(projectSchema)}
+  ></script>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(breadcrumbSchema)}
+  ></script>
+
+  <article>
+    <div class="project-breadcrumbs-bar">
+      <nav class="project-shell project-breadcrumbs" aria-label={t("Навигация")}>
+        <a href={homeHref(locale)}>{t("Начало")}</a>
+        <span aria-hidden="true">/</span>
+        <a href={routeHref("/portfolio/", locale)}>{t("Портфолио")}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
+    </div>
+
+    <header class:list={['project-hero', { 'project-hero--text-only': !coverImage && !posterUrl }]}>
+      <NetworkPattern />
+      <div class="project-shell project-hero__inner">
+        <div class="project-hero__copy">
+          {projectType && <p class="eyebrow">{projectType}</p>}
+          {status === 'current' && <p class="project-status" role="status">{t("В изпълнение")}</p>}
+          <h1>{title}</h1>
+          <p class="project-hero__summary">{description}</p>
+          {externalLinks[0] && (
+            <div class="project-hero__actions">
+              <Button
+                href={externalLinks[0].url}
+                size="lg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {externalLinks[0].label}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <dl class="project-facts">
+          {clientId && (
+            <div>
+              <dt>{t("Клиент")}</dt>
+              <dd>
+                {client ? (
+                  <a href={`/klienti/${client.id}/`} hreflang={fallbackLanguage("/klienti/" + client.id + "/", locale)}>{t(client.data.name)}</a>
+                ) : (
+                  clientId
+                )}
+              </dd>
+            </div>
+          )}
+          {location && (
+            <div>
+              <dt>{t("Място")}</dt>
+              <dd>{location}</dd>
+            </div>
+          )}
+          {year && (
+            <div>
+              <dt>{t("Година")}</dt>
+              <dd>{year}</dd>
+            </div>
+          )}
+        </dl>
+
+        {(coverImage || posterUrl) && (
+          <div class:list={['project-cover', { 'project-cover--contain': coverPresentation === 'contain', 'project-cover--video': Boolean(posterUrl) }]}>
+            {coverImage ? <Image
+              src={coverImage}
+              alt={coverAlt ?? ''}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 48rem) 44vw, 100vw"
+              loading="eager"
+              fetchpriority="high"
+            /> : <img src={posterUrl} alt={locale === "en" ? "Video still from " + title : "Кадър от видеото за проекта „" + title + "“"} width="640" height="360" loading="eager" fetchpriority="high" />}
+            {posterUrl && <span class="project-cover__label">{t("Видео от проекта")}</span>}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {leadVariant && overview && (
+      <ProjectLead
+        variant={leadVariant}
+        title={t("За проекта")}
+        statement={overview.lead}
+        details={overview.details}
+        action={secondaryLink}
+        image={leadImage}
+        imageAlt={leadImageAlt}
+      />
+    )}
+
+    {isExhibitionLead && showFrames && (
+      <ProjectFrames items={frameItems} seamless />
+    )}
+
+    {hasSheet && (
+      <ProductionSheet
+        surface={surfaces.get('sheet') ?? 'cream'}
+        title={t("Как го направихме")}
+        taskSummary={task?.summary}
+        goals={task?.goals}
+        deliverables={deliverables}
+        outcome={outcome}
+        closingBesideBody={closingPlacement === 'beside-body'}
+        resultSummary={resultSummary}
+        results={results}
+        services={services}
+        evidence={evidence}
+        anchor={!leadVariant}
+      >
+        <Content />
+      </ProductionSheet>
+    )}
+
+    {showFrames && !isExhibitionLead && (
+      <ProjectFrames title={t("Проектът в кадри")} items={frameItems} />
+    )}
+
+    <ProjectVideos items={videos} />
+
+    {hasProof && (
+      <ProofChapter
+        surface={surfaces.get('proof') ?? 'muted'}
+        documents={referenceDocuments}
+        review={review}
+      />
+    )}
+
+    <ProjectCoda
+      surface={surfaces.get('coda') ?? 'muted'}
+      client={client
+        ? {
+            name: t(client.data.name),
+            description: client.data.description ? t(client.data.description) : undefined,
+            website: client.data.website,
+          }
+        : undefined}
+      experts={experts}
+      cta={{
+        title: t("Имате история, която заслужава силна реализация?"),
+        label: t("Разкажете ни за нея"),
+        href: '/kontakti/',
+      }}
+      precededByDark={codaPrecededByDark}
+    />
+  </article>
+</BaseLayout>
+
+<style>
+  .project-shell {
+    width: min(
+      calc(100% - (2 * var(--layout-gutter-mobile))),
+      var(--layout-content-max)
+    );
+    margin-inline: auto;
+  }
+
+  .project-hero {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-6) var(--space-10);
+    background-color: var(--color-vamo-black);
+    color: var(--color-text-inverse);
+  }
+
+  .project-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .project-breadcrumbs-bar {
+    border-block: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .project-breadcrumbs {
+    display: flex;
+    overflow: hidden;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .project-breadcrumbs a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: var(--space-1);
+    transition:
+      color var(--dur-2) ease,
+      text-decoration-color var(--dur-2) ease;
+  }
+
+  .project-breadcrumbs a:hover {
+    color: var(--color-vamo-red);
+    text-decoration-color: currentColor;
+  }
+
+  .project-breadcrumbs a:focus-visible {
+    border-radius: var(--radius-control);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .project-breadcrumbs span[aria-hidden='true'] {
+    color: var(--color-neutral-400);
+  }
+
+  .project-breadcrumbs span[aria-current='page'] {
+    overflow: hidden;
+    color: var(--color-text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .project-hero__copy {
+    display: grid;
+    max-width: 43rem;
+    gap: var(--space-4);
+  }
+
+  .eyebrow {
+    color: var(--color-accent-on-dark);
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .project-status {
+    width: fit-content;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 3px solid var(--color-vamo-red);
+    background: var(--color-neutral-800);
+    color: var(--color-text-inverse);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .project-hero h1 {
+    max-width: 14ch;
+    font-size: var(--type-page-title);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .project-hero__summary {
+    max-width: 39rem;
+    color: var(--color-neutral-300);
+    font-size: clamp(1.0625rem, 1.7vw, 1.25rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .project-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .project-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--color-neutral-800);
+  }
+
+  .project-facts div {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .project-facts dt {
+    color: var(--color-neutral-400);
+    font-family: var(--font-heading);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .project-facts dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .project-facts dd a {
+    color: inherit;
+    text-decoration-color: var(--color-neutral-600);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: color var(--dur-2) ease, text-decoration-color var(--dur-2) ease;
+  }
+
+  .project-facts dd a:hover {
+    color: var(--color-text-inverse);
+    text-decoration-color: var(--color-accent-on-dark);
+  }
+
+  .project-facts dd a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
+
+  .project-cover {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: 20rem;
+    border: 1px solid var(--color-neutral-800);
+    border-radius: var(--radius-surface);
+    background-color: var(--color-neutral-800);
+  }
+
+  .project-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    min-height: 20rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .project-cover--contain :global(img) {
+    object-fit: contain;
+  }
+
+  .project-cover__label {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-start: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-vamo-black);
+    color: var(--color-text-inverse);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  @media (min-width: 48rem) {
+    .project-shell {
+      width: min(
+        calc(100% - (2 * var(--layout-gutter-desktop))),
+        var(--layout-content-max)
+      );
+    }
+
+    .project-hero {
+      padding-block: var(--space-8) var(--space-12);
+    }
+
+    .project-hero__inner {
+      grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 0.8fr);
+      grid-template-areas:
+        'copy cover'
+        'facts cover';
+      column-gap: var(--space-12);
+      row-gap: var(--space-4);
+    }
+
+    .project-hero--text-only .project-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'copy' 'facts';
+      max-width: 54rem;
+      margin-inline-start: max(var(--layout-gutter-desktop), calc((100vw - var(--layout-content-max)) / 2));
+    }
+
+    .project-hero__copy {
+      grid-area: copy;
+    }
+
+    .project-facts {
+      display: flex;
+      grid-area: facts;
+      align-self: end;
+      margin-block-start: var(--space-2);
+    }
+
+    .project-facts div {
+      min-width: 0;
+      flex: 1 1 0;
+    }
+
+    .project-facts div:first-child {
+      flex-grow: 1.65;
+    }
+
+    .project-cover {
+      grid-area: cover;
+      min-height: 30rem;
+    }
+
+    .project-cover :global(img) {
+      min-height: 30rem;
+      aspect-ratio: auto;
+    }
+  }
+
+  .project-cover.project-cover--video {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    align-self: start;
+  }
+
+  .project-cover--video :global(img) {
+    display: block;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+</style>

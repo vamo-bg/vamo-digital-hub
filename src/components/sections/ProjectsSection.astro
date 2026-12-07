@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
@@ -14,8 +18,8 @@ interface Props {
 }
 
 const {
-  title = 'Проекти, в които стратегията става резултат',
-  description = 'Реални реализации, които свързват експертност, съдържание и прецизно изпълнение.',
+  title = t("Проекти, в които стратегията става резултат"),
+  description = t("Реални реализации, които свързват експертност, съдържание и прецизно изпълнение."),
   useAllWhenEmpty = false,
   uniformCards = false,
 } = Astro.props;
@@ -52,8 +56,8 @@ const shouldRender = visibleProjects.length > 0;
         </div>
 
         {projects.length > 0 && (
-          <Button href={site.projectsSection.archiveHref} variant="ghost" size="md">
-            Вижте всички проекти
+          <Button href={routeHref(site.projectsSection.archiveHref, locale)} hreflang={fallbackLanguage(site.projectsSection.archiveHref, locale)} variant="ghost" size="md">
+            {t("Вижте всички проекти")}
           </Button>
         )}
       </div>

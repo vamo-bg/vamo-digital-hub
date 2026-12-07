@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -20,31 +24,31 @@ const isExternal = !href && Boolean(website);
       href={destination}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
-      aria-label={href ? `Вижте профила на ${name}` : `Сайт на ${name}`}
+      aria-label={locale === "en" ? (href ? "View profile: " : "Website: ") + t(name) : href ? `Вижте профила на ${name}` : `Сайт на ${name}`}
     >
       {logo ? (
         <Image
           src={logo}
-          alt={name}
+          alt={t(name)}
           widths={[180, 280, 360]}
           sizes="(min-width: 64rem) 16vw, (min-width: 48rem) 25vw, 50vw"
           loading="lazy"
         />
       ) : null}
-      <span class="client-logo__name">{name}</span>
+      <span class="client-logo__name">{t(name)}</span>
     </a>
   ) : (
     <div class="client-logo__content">
       {logo ? (
         <Image
           src={logo}
-          alt={name}
+          alt={t(name)}
           widths={[180, 280, 360]}
           sizes="(min-width: 64rem) 16vw, (min-width: 48rem) 25vw, 50vw"
           loading="lazy"
         />
       ) : null}
-      <span class="client-logo__name">{name}</span>
+      <span class="client-logo__name">{t(name)}</span>
     </div>
   )}
 </div>

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 /**
  * Формата за запитване.
  *
@@ -20,27 +24,27 @@ const SALT = 'vamo-bg-zapitvane-';
   <p class="contact-form__error" id="contact-form-status" role="alert" hidden></p>
 
   <fieldset>
-    <legend class="sr-only">Форма за запитване</legend>
+    <legend class="sr-only">{t("Форма за запитване")}</legend>
 
     <div class="contact-form__grid">
       <label>
-        <span>Име и организация</span>
-        <input type="text" name="name" autocomplete="name" placeholder="Вашето име" required />
+        <span>{t("Име и организация")}</span>
+        <input type="text" name="name" autocomplete="name" placeholder={t("Вашето име")} required />
       </label>
       <label>
-        <span>Имейл <em>(по желание)</em></span>
+        <span>{t("Имейл")} <em>{t("(по желание)")}</em></span>
         <input type="email" name="email" autocomplete="email" placeholder="name@example.com" />
       </label>
       <label>
-        <span>Телефон</span>
-        <input type="tel" name="phone" autocomplete="tel" placeholder="Вашият телефон" required />
+        <span>{t("Телефон")}</span>
+        <input type="tel" name="phone" autocomplete="tel" placeholder={t("Вашият телефон")} required />
       </label>
       <label>
-        <span>Каква е задачата?</span>
+        <span>{t("Каква е задачата?")}</span>
         <textarea
           name="message"
           rows="5"
-          placeholder="Кратко опишете контекста и какво искате да постигнете."></textarea>
+          placeholder={t("Кратко опишете контекста и какво искате да постигнете.")}></textarea>
       </label>
     </div>
 
@@ -58,22 +62,22 @@ const SALT = 'vamo-bg-zapitvane-';
 
     <input type="hidden" name="form_ts" value="" />
     <input type="hidden" name="form_token" value="" />
+    <input type="hidden" name="locale" value={locale} />
     <input type="hidden" name="source" value="" />
 
     <div class="contact-form__footer">
       <label class="contact-form__consent">
         <input type="checkbox" name="consent" value="1" required />
         <span>
-          Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор
-          на запитването. <a href="/politika-za-poveritelnost/">Политика за поверителност</a>
+          {t("Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването.")} <a href="/politika-za-poveritelnost/" hreflang={locale === "en" ? "bg" : undefined}>{t("Политика за поверителност")}{locale === "en" && " (in Bulgarian)"}</a>
         </span>
       </label>
-      <button type="submit">Изпратете запитването</button>
+      <button type="submit">{t("Изпратете запитването")}</button>
     </div>
   </fieldset>
 </form>
 
-<script define:vars={{ SALT }}>
+<script define:vars={{ SALT, locale }}>
   const setUpInquiryForm = () => {
     const form = document.querySelector('.contact-form');
     if (!form || form.dataset.ready === 'true') return;
@@ -87,7 +91,14 @@ const SALT = 'vamo-bg-zapitvane-';
     form.querySelector('[name="source"]').value = location.pathname;
 
     // Съобщенията отговарят на кодовете, които PHP връща при човешка грешка.
-    const messages = {
+    const messages = locale === "en" ? {
+      consent: "Please confirm that we may use your information to respond.",
+      required: "Please enter your name and phone number.",
+      email: "Please enter a valid email address.",
+      length: "One of the fields exceeds the maximum length.",
+      rate: "Too many enquiries from this connection. Please try again later or give us a call.",
+      send: "We couldn’t send your enquiry. Please call or email us directly.",
+    } : {
       consent: 'Моля, отметнете съгласието за обработка на данните.',
       required: 'Моля, попълнете име и телефон.',
       email: 'Имейл адресът изглежда невалиден.',
@@ -95,7 +106,7 @@ const SALT = 'vamo-bg-zapitvane-';
       send: 'Възникна техническа грешка. Обадете се или ни пишете директно.',
     };
     const code = new URLSearchParams(location.search).get('error');
-    if (code && messages[code]) {
+    if (code && Object.hasOwn(messages, code)) {
       const box = form.querySelector('#contact-form-status');
       box.textContent = messages[code];
       box.hidden = false;

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 interface Props {
   title: string;
   url: string;
@@ -10,12 +14,12 @@ const encodedUrl = encodeURIComponent(url);
 const encodedTitle = encodeURIComponent(title);
 ---
 
-<nav class:list={['article-share', { 'article-share--compact': compact }]} aria-label="Споделете статията">
-  <span class="article-share__label">Споделете</span>
+<nav class:list={['article-share', { 'article-share--compact': compact }]} aria-label={t("Споделете статията")}>
+  <span class="article-share__label">{t("Споделете")}</span>
   <div class="article-share__actions">
-    <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" aria-label={`Споделете „${title}“ в LinkedIn`}><i class="ph ph-linkedin-logo" aria-hidden="true"></i><span>LinkedIn</span></a>
-    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTitle}`} target="_blank" rel="noopener noreferrer" aria-label={`Споделете „${title}“ във Facebook`}><i class="ph ph-facebook-logo" aria-hidden="true"></i><span>Facebook</span></a>
-    <button type="button" data-share-copy data-share-url={url} aria-label="Копирайте връзка"><i class="ph ph-link" aria-hidden="true"></i><span>Копирайте връзка</span></button>
+    <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" aria-label={locale === "en" ? "Share “" + title + "” on LinkedIn" : `Споделете „${title}“ в LinkedIn`}><i class="ph ph-linkedin-logo" aria-hidden="true"></i><span>LinkedIn</span></a>
+    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTitle}`} target="_blank" rel="noopener noreferrer" aria-label={locale === "en" ? "Share “" + title + "” on Facebook" : `Споделете „${title}“ във Facebook`}><i class="ph ph-facebook-logo" aria-hidden="true"></i><span>Facebook</span></a>
+    <button type="button" data-share-copy data-share-url={url} data-copy-success={t("Връзката е копирана.")} data-copy-error={t("Копирайте адреса от браузъра.")} aria-label={t("Копирайте връзка")}><i class="ph ph-link" aria-hidden="true"></i><span>{t("Копирайте връзка")}</span></button>
   </div>
   <span class="article-share__status" data-share-status aria-live="polite"></span>
 </nav>
@@ -26,9 +30,9 @@ const encodedTitle = encodeURIComponent(title);
       const status = button.closest('.article-share')?.querySelector<HTMLElement>('[data-share-status]');
       try {
         await navigator.clipboard.writeText(button.dataset.shareUrl ?? window.location.href);
-        if (status) status.textContent = 'Връзката е копирана.';
+        if (status) status.textContent = button.dataset.copySuccess ?? "";
       } catch {
-        if (status) status.textContent = 'Копирайте адреса от браузъра.';
+        if (status) status.textContent = button.dataset.copyError ?? "";
       }
     });
   });

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 /**
  * Съгласие за бисквитки и Consent Mode v2.
  *
@@ -15,21 +19,21 @@
   class="consent"
   data-consent-banner
   role="region"
-  aria-label="Съгласие за бисквитки"
+  aria-label={t("Съгласие за бисквитки")}
   hidden
 >
   <div class="consent__inner">
     <p class="consent__text">
-      Използваме бисквитки за анализ на трафика. Без съгласие не се зареждат.{' '}
-      <a href="/biskvitki/">Политика за бисквитки</a>
+      {t("Използваме бисквитки за анализ на трафика. Без съгласие не се зареждат.")}{' '}
+      <a href="/biskvitki/" hreflang={locale === "en" ? "bg" : undefined}>{t("Политика за бисквитки")}</a>
     </p>
 
     <div class="consent__actions">
       <button class="consent__button consent__button--ghost" type="button" data-consent-decline>
-        Само необходимите
+        {t("Само необходимите")}
       </button>
       <button class="consent__button consent__button--primary" type="button" data-consent-accept>
-        Приемам
+        {t("Приемам")}
       </button>
     </div>
   </div>

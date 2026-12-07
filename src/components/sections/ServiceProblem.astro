@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+
 interface Item { title: string; description: string; }
 interface Props { title: string; intro: string; items: Item[]; }
 const { title, intro, items } = Astro.props;
@@ -7,7 +11,7 @@ const { title, intro, items } = Astro.props;
 <section class="service-problem" aria-labelledby="service-problem-title">
   <div class="service-problem__shell">
     <div class="service-problem__intro">
-      <p class="service-label">Проблемът</p>
+      <p class="service-label">{t("Проблемът")}</p>
       <h2 id="service-problem-title">{title}</h2>
       <p>{intro}</p>
     </div>

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
@@ -31,20 +35,20 @@ const shouldRender = clients.length > 0 || previewClients.length > 0;
     <div class="clients-section__inner">
       <div class="clients-section__heading">
         <div>
-          <h2 id="clients-section-title">Партньори и организации, с които сме работили</h2>
+          <h2 id="clients-section-title">{t("Партньори и организации, с които сме работили")}</h2>
           <p>
-            Дългосрочни отношения с бизнеси, институции и организации от различни сфери.
+            {t("Дългосрочни отношения с бизнеси, институции и организации от различни сфери.")}
           </p>
         </div>
 
         {clients.length > 0 && (
-          <Button href={site.clientsSection.archiveHref} variant="ghost" size="md">
-            Вижте всички клиенти
+          <Button href={site.clientsSection.archiveHref} hreflang={locale === "en" ? "bg" : undefined} variant="ghost" size="md">
+            {t("Вижте всички клиенти")}
           </Button>
         )}
       </div>
 
-      <div class="clients-section__layout" aria-label="Избрани клиенти и партньори">
+      <div class="clients-section__layout" aria-label={t("Избрани клиенти и партньори")}>
         <div class="clients-section__featured">
           {(featuredClients.length ? featuredClients : previewClients.slice(0, 4)).map((client) => (
             <ClientLogo

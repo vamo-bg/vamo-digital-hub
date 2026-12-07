@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
@@ -11,26 +15,26 @@ const { name, role, shortBio, photo, photoAlt } = expert.data;
 ---
 
 <article class="expert-card">
-  <a class="expert-card__link" href={`/ekspertna-mrezha/${expert.id}/`}>
+  <a class="expert-card__link" href={`/ekspertna-mrezha/${expert.id}/`} hreflang={locale === "en" ? "bg" : undefined}>
     <div class="expert-card__media">
       {photo ? (
         <Image
           src={photo}
-          alt={photoAlt ?? name}
+          alt={t(photoAlt ?? name)}
           widths={[360, 540, 720]}
           sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw"
           loading="lazy"
         />
       ) : (
-        <span class="expert-card__placeholder" aria-hidden="true">{name.charAt(0)}</span>
+        <span class="expert-card__placeholder" aria-hidden="true">{t(name).charAt(0)}</span>
       )}
     </div>
 
     <div class="expert-card__content">
-      <h3>{name}</h3>
-      <p class="expert-card__role">{role}</p>
-      <p class="expert-card__bio">{shortBio}</p>
-      <span class="expert-card__action" aria-hidden="true">Вижте профила <span>→</span></span>
+      <h3>{t(name)}</h3>
+      <p class="expert-card__role">{t(role)}</p>
+      <p class="expert-card__bio">{t(shortBio)}</p>
+      <span class="expert-card__action" aria-hidden="true">{t("Вижте профила")} <span>→</span></span>
     </div>
   </a>
 </article>

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import gerganaPhoto from '../../assets/experts/gergana-ivanova.jpg';
@@ -17,18 +21,18 @@ interface Props {
 
 const {
   title,
-  lead = 'Нашата мисия е да съхраняваме и популяризираме природното, културното и историческото богатство на България и да предаваме неговите истории на следващите поколения.',
-  description = 'Вече 26 години ВАМО създава филми, съдържание и комуникации, които дават видимост на стойностните хора и инициативи, пазят паметта и подкрепят развитието на общностите.',
-  detail = 'Днес събираме този опит във VAMO Digital Hub — общ дом за нашите проекти, експерти и партньорства.',
-  closing = 'Вярваме, че когато разказваме за доброто — ние го умножаваме.',
+  lead = t("Нашата мисия е да съхраняваме и популяризираме природното, културното и историческото богатство на България и да предаваме неговите истории на следващите поколения."),
+  description = t("Вече 26 години ВАМО създава филми, съдържание и комуникации, които дават видимост на стойностните хора и инициативи, пазят паметта и подкрепят развитието на общностите."),
+  detail = t("Днес събираме този опит във VAMO Digital Hub — общ дом за нашите проекти, експерти и партньорства."),
+  closing = t("Вярваме, че когато разказваме за доброто — ние го умножаваме."),
   primaryHref = '/portfolio/',
-  primaryLabel = 'Разгледайте проектите',
+  primaryLabel = t("Разгледайте проектите"),
   secondaryHref = '/misiya/',
-  secondaryLabel = 'Нашата мисия',
+  secondaryLabel = t("Нашата мисия"),
 } = Astro.props;
 ---
 
-<section class="hero" aria-label="Начало">
+<section class="hero" aria-label={t("Начало")}>
   <div class="hero__inner">
     <div class="hero__grid">
       <div class="hero__left">
@@ -39,10 +43,10 @@ const {
             ) : (
               <>
                 <span class="hero__title-line">
-                  Разказваме <span class="hero__title-accent">стойностните истории.</span>
+                  {t("Разказваме")} <span class="hero__title-accent">{t("стойностните истории.")}</span>
                 </span>
                 <span class="hero__title-line">
-                  Свързваме хора, идеи и възможности.
+                  {t("Свързваме хора, идеи и възможности.")}
                 </span>
               </>
             )}
@@ -53,10 +57,10 @@ const {
           <p class="hero__closing">{closing}</p>
 
           <div class="hero__actions">
-            <Button href={primaryHref} variant="primary" size="lg">
+            <Button href={routeHref(primaryHref, locale)} hreflang={fallbackLanguage(primaryHref, locale)} variant="primary" size="lg">
               {primaryLabel}
             </Button>
-            <Button href={secondaryHref} variant="ghost" size="lg">
+            <Button href={secondaryHref} hreflang={locale === "en" ? "bg" : undefined} variant="ghost" size="lg">
               {secondaryLabel}
             </Button>
           </div>
@@ -64,19 +68,19 @@ const {
 
       </div>
 
-      <aside class="hero__right" aria-label="Основател на VAMO">
-        <a class="hero__founder" href="/ekspertna-mrezha/gergana-ivanova/">
+      <aside class="hero__right" aria-label={t("Основател на VAMO")}>
+        <a class="hero__founder" href="/ekspertna-mrezha/gergana-ivanova/" hreflang={locale === "en" ? "bg" : undefined}>
           <Image
             src={gerganaPhoto}
-            alt="Гергана Иванова, основател на VAMO"
+            alt={t("Гергана Иванова, основател на VAMO")}
             widths={[280, 560]}
             sizes="(min-width: 64rem) 15rem, (min-width: 48rem) 18rem, 100vw"
             loading="eager"
             fetchpriority="high"
           />
           <span class="hero__founder-copy">
-            <strong>Гергана Иванова</strong>
-            <span>Основател на VAMO | Журналист и продуцент</span>
+            <strong>{t("Гергана Иванова")}</strong>
+            <span>{t("Основател на VAMO | Журналист и продуцент")}</span>
           </span>
         </a>
       </aside>

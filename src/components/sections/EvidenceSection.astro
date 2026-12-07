@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
@@ -35,15 +39,15 @@ const shouldRender = references.length > 0;
     <div class="evidence__inner">
       <div class="evidence__heading">
         <div>
-          <h2 id="evidence-title">Доказателства, които можете да проверите</h2>
+          <h2 id="evidence-title">{t("Доказателства, които можете да проверите")}</h2>
           <p>
-            Официални референции от организации, с които сме реализирали конкретни проекти.
+            {t("Официални референции от организации, с които сме реализирали конкретни проекти.")}
           </p>
         </div>
 
         {references.length > 0 && (
-          <Button href={site.evidenceSection.archiveHref} variant="ghost" size="md">
-            Вижте всички референции
+          <Button href={site.evidenceSection.archiveHref} hreflang={locale === "en" ? "bg" : undefined} variant="ghost" size="md">
+            {t("Вижте всички референции")}
           </Button>
         )}
       </div>

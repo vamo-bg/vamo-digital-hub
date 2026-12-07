@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 interface Video {
   title: string;
   youtubeId: string;
@@ -21,8 +25,8 @@ const groups = [...new Set(items.map((item) => item.group))].map((title) => ({
   <section class="project-videos" aria-labelledby="project-videos-title">
     <div class="project-videos__shell">
       <div class="project-videos__heading">
-        <h2 id="project-videos-title">Видео от проекта</h2>
-        <p>Подбрани видеа и откъси от проекта.</p>
+        <h2 id="project-videos-title">{t("Видео от проекта")}</h2>
+        <p>{t("Подбрани видеа и откъси от проекта.")}</p>
       </div>
       {groups.map((group) => (
         <div class="project-videos__group">
@@ -36,7 +40,7 @@ const groups = [...new Set(items.map((item) => item.group))].map((title) => ({
                     data-video-play
                     data-video-id={video.youtubeId}
                     data-video-title={video.title}
-                    aria-label={`Пуснете видеото: ${video.title}`}
+                    aria-label={t("Пуснете видеото") + ": " + video.title}
                   >
                     <img
                       src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
@@ -46,12 +50,12 @@ const groups = [...new Set(items.map((item) => item.group))].map((title) => ({
                       loading="lazy"
                     />
                     <span class="project-videos__play" aria-hidden="true"><i class="ph ph-play"></i></span>
-                    <span>Пуснете видеото</span>
+                    <span>{t("Пуснете видеото")}</span>
                   </button>
                 </div>
                 <div class="project-videos__details">
                   <h4>{video.title}</h4>
-                  <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer">Гледайте в YouTube</a>
+                  <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer">{t("Гледайте в YouTube")}</a>
                   {video.relatedLink && <a href={video.relatedLink.url} target="_blank" rel="noopener noreferrer">{video.relatedLink.label}</a>}
                 </div>
               </li>

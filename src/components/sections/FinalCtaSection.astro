@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import Button from '../ui/Button.astro';
 
 interface Props {
@@ -9,11 +13,11 @@ interface Props {
 }
 
 const {
-  title = 'Нека подредим следващата ви стъпка',
+  title = t("Нека подредим следващата ви стъпка"),
   description =
-    'Започваме с разговор за реалната ви ситуация, целите и местата, в които в момента губите възможности.',
+    t("Започваме с разговор за реалната ви ситуация, целите и местата, в които в момента губите възможности."),
   href = '/kontakti/',
-  actionLabel = 'Заявете диагностичен разговор',
+  actionLabel = t("Заявете диагностичен разговор"),
 } = Astro.props;
 ---
 
@@ -24,7 +28,7 @@ const {
       <p>{description}</p>
     </div>
 
-    <Button href={href} variant="primary" size="lg">{actionLabel}</Button>
+    <Button href={routeHref(href, locale)} hreflang={fallbackLanguage(href, locale)} variant="primary" size="lg">{actionLabel}</Button>
   </div>
 </section>
 

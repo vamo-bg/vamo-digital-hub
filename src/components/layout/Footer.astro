@@ -1,28 +1,32 @@
 ---
+import { getLocale, localize, homeHref, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import logo from '../../../resources/VAMO-color.png';
 import { site } from '../../data/site';
 
 const pageLinks = [
-  { label: 'Начало', href: '/' },
-  { label: 'Кои сме ние', href: '/za-nas/' },
-  { label: 'Как работим', href: '/kak-rabotim/' },
-  { label: 'Клиенти', href: '/klienti/' },
-  { label: 'Референции', href: '/referentsii/' },
-  { label: 'Експертна мрежа', href: '/ekspertna-mrezha/' },
-  { label: 'Портфолио', href: '/portfolio/' },
-  { label: 'Блог', href: '/blog/' },
-  { label: 'Контакт', href: '/kontakti/' },
+  { label: t("Начало"), href: homeHref(locale) },
+  { label: t("Кои сме ние"), href: '/za-nas/' },
+  { label: t("Как работим"), href: '/kak-rabotim/' },
+  { label: t("Клиенти"), href: '/klienti/' },
+  { label: t("Референции"), href: '/referentsii/' },
+  { label: t("Експертна мрежа"), href: '/ekspertna-mrezha/' },
+  { label: t("Портфолио"), href: '/portfolio/' },
+  { label: t("Блог"), href: '/blog/' },
+  { label: t("Контакт"), href: '/kontakti/' },
 ];
 
 const solutionLinks = [
-  { label: 'Дизайн и рекламни материали', href: '/resheniya/dizayn-i-reklamni-materiali/' },
-  { label: 'Подкаст и интервю формати', href: '/resheniya/podkast-i-intervyu-formati/' },
-  { label: 'Събития и логистика', href: '/resheniya/sabitiya-i-logistika/' },
+  { label: t("Дизайн и рекламни материали"), href: '/resheniya/dizayn-i-reklamni-materiali/' },
+  { label: t("Подкаст и интервю формати"), href: '/resheniya/podkast-i-intervyu-formati/' },
+  { label: t("Събития и логистика"), href: '/resheniya/sabitiya-i-logistika/' },
   { label: 'EU Visibility & Compliance', href: '/resheniya/eu-visibility-compliance/' },
-  { label: 'Комуникации и PR', href: '/resheniya/komunikatsii-i-pr/' },
-  { label: 'Видео и филмово производство', href: '/resheniya/video-i-filmovo-proizvodstvo/' },
-  { label: 'Всички решения', href: '/resheniya/' },
+  { label: t("Комуникации и PR"), href: '/resheniya/komunikatsii-i-pr/' },
+  { label: t("Видео и филмово производство"), href: '/resheniya/video-i-filmovo-proizvodstvo/' },
+  { label: t("Всички решения"), href: '/resheniya/' },
 ];
 
 const contactLinks = Object.values(site.contact);
@@ -33,15 +37,15 @@ const mediaLinks = [
 ];
 
 const legalLinks = [
-  { label: 'Карта на сайта', href: '/karta-na-sayta/' },
-  { label: 'Политика за поверителност', href: '/politika-za-poveritelnost/' },
-  { label: 'Общи условия', href: '/obshti-usloviya/' },
-  { label: 'Бисквитки', href: '/biskvitki/' },
-  { label: 'Редакционна политика', href: '/redakcionna-politika/' },
-  { label: 'Декларация за достъпност', href: '/deklaratsiya-za-dostapnost/' },
-  { label: 'Използване на ИИ', href: '/izpolzvane-na-ii/' },
+  { label: t("Карта на сайта"), href: '/karta-na-sayta/' },
+  { label: t("Политика за поверителност"), href: '/politika-za-poveritelnost/' },
+  { label: t("Общи условия"), href: '/obshti-usloviya/' },
+  { label: t("Бисквитки"), href: '/biskvitki/' },
+  { label: t("Редакционна политика"), href: '/redakcionna-politika/' },
+  { label: t("Декларация за достъпност"), href: '/deklaratsiya-za-dostapnost/' },
+  { label: t("Използване на ИИ"), href: '/izpolzvane-na-ii/' },
   // Отваря отново лентата за съгласие; ConsentBanner слуша за този атрибут.
-  { label: 'Настройки за бисквитки', href: '/biskvitki/', reopensConsent: true },
+  { label: t("Настройки за бисквитки"), href: '/biskvitki/', reopensConsent: true },
 ];
 
 const currentYear = new Date().getFullYear();
@@ -52,13 +56,13 @@ const currentYear = new Date().getFullYear();
     <div class="site-footer__frame">
       <div class="site-footer__grid">
         <section class="site-footer__brand" aria-labelledby="footer-brand-title">
-          <a class="site-footer__logo" href="/" aria-label="VAMO, начало">
+          <a class="site-footer__logo" href={homeHref(locale)} aria-label={t("VAMO, начало")}>
             <Image src={logo} alt="" width={440} height={132} widths={[440, 880]} sizes="220px" />
           </a>
           <p id="footer-brand-title">
-            <strong>{site.tagline}</strong>, {site.description}
+            <strong>{t(site.tagline)}</strong>, {t(site.description)}
           </p>
-          <ul class="site-footer__socials" aria-label="Социални мрежи">
+          <ul class="site-footer__socials" aria-label={t("Социални мрежи")}>
             {site.socials.map((social) => (
               <li>
                 {social.url ? (
@@ -72,7 +76,7 @@ const currentYear = new Date().getFullYear();
                     <i class:list={['ph', `ph-${social.icon}`]} aria-hidden="true" />
                   </a>
                 ) : (
-                  <span class="site-footer__social" aria-label={`${social.label} — линкът предстои`}>
+                  <span class="site-footer__social" aria-label={social.label + (locale === "en" ? " — link coming soon" : " — линкът предстои")}>
                     <i class:list={['ph', `ph-${social.icon}`]} aria-hidden="true" />
                   </span>
                 )}
@@ -80,48 +84,49 @@ const currentYear = new Date().getFullYear();
             ))}
           </ul>
           <nav class="site-footer__media" aria-labelledby="footer-media-title">
-            <h2 id="footer-media-title">Медии и платформи</h2>
-            <ul>{mediaLinks.map((link) => <li><a href={link.href} target="_blank" rel="nofollow noopener noreferrer">{link.label}</a></li>)}</ul>
+            <h2 id="footer-media-title">{t("Медии и платформи")}</h2>
+            <ul>{mediaLinks.map((link) => <li><a href={link.href} target="_blank" rel="nofollow noopener noreferrer">{t(link.label)}</a></li>)}</ul>
           </nav>
         </section>
 
         <nav class="site-footer__nav" aria-labelledby="footer-pages-title">
-          <h2 id="footer-pages-title">Страници</h2>
-          <ul>{pageLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+          <h2 id="footer-pages-title">{t("Страници")}</h2>
+          <ul>{pageLinks.map((link) => <li><a href={routeHref(link.href, locale)} hreflang={fallbackLanguage(link.href, locale)}>{t(link.label)}</a></li>)}</ul>
         </nav>
 
         <nav class="site-footer__nav site-footer__solutions" aria-labelledby="footer-solutions-title">
-          <h2 id="footer-solutions-title">Решения</h2>
-          <ul>{solutionLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+          <h2 id="footer-solutions-title">{t("Решения")}</h2>
+          <ul>{solutionLinks.map((link) => <li><a href={routeHref(link.href, locale)} hreflang={fallbackLanguage(link.href, locale)}>{t(link.label)}</a></li>)}</ul>
         </nav>
 
         <section class="site-footer__contacts" aria-labelledby="footer-contacts-title">
-          <h2 id="footer-contacts-title">Контакти</h2>
+          <h2 id="footer-contacts-title">{t("Контакти")}</h2>
           <ul>
             {contactLinks.map((link) => (
               <li>
                 <a href={link.href}>
                   <i class:list={['ph', `ph-${link.icon}`]} aria-hidden="true" />
-                  <span>{link.label}</span>
+                  <span>{t(link.label)}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <p class="site-footer__owner">{site.legalName} · ЕИК {site.eik}</p>
+          <p class="site-footer__owner">{t(site.legalName)} · {t("ЕИК")} {site.eik}</p>
         </section>
       </div>
 
       <div class="site-footer__legal">
-        <p><strong>{currentYear} © {site.legalName}</strong>, всички права запазени</p>
+        <p><strong>{currentYear} © {t(site.legalName)}</strong>, {t("всички права запазени")}</p>
         <span class="site-footer__legal-separator" aria-hidden="true">|</span>
-        <nav aria-label="Правна информация">
+        <nav aria-label={t("Правна информация")}>
           <ul>
             {legalLinks.map((link, index) => (
               <li>
                 <a
                   href={link.href}
+                  hreflang={locale === "en" ? "bg" : undefined}
                   data-consent-reopen={link.reopensConsent ? '' : undefined}
-                >{link.label}</a>
+                >{t(link.label)}</a>
                 {index < legalLinks.length - 1 && (
                   <span class="site-footer__legal-separator" aria-hidden="true">|</span>
                 )}

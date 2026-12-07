@@ -1,7 +1,11 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+
 interface Step { title: string; description: string; }
 interface Props { title: string; intro: string; steps: Step[]; id?: string; label?: string; tone?: 'light' | 'dark'; }
-const { title, intro, steps, id = 'kak-rabotim', label = 'Как работим', tone = 'light' } = Astro.props;
+const { title, intro, steps, id = 'kak-rabotim', label = t("Как работим"), tone = 'light' } = Astro.props;
 ---
 
 <section class:list={['service-process', steps.length === 3 && 'service-process--three', tone === 'dark' && 'service-process--dark']} id={id} aria-labelledby={`${id}-title`}>

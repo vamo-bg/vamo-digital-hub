@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -49,7 +53,7 @@ const attribution = primary
       aria-labelledby="project-proof-title"
     >
       <div class="proof__shell">
-        <h2 id="project-proof-title">Доказателството</h2>
+        <h2 id="project-proof-title">{t("Доказателството")}</h2>
 
         <div class:list={['proof__body', { 'proof__body--quote-only': !primary }]}> 
           <div class="proof__copy">
@@ -64,11 +68,11 @@ const attribution = primary
 
             {primary && (
               <section class="proof__transcript" aria-labelledby="proof-transcript-title">
-                <h3 id="proof-transcript-title">{primary.transcriptIsSummary ? 'Резюме на документа' : 'Пълен текст на документа'}</h3>
+                <h3 id="proof-transcript-title">{primary.transcriptIsSummary ? t("Резюме на документа") : t("Пълен текст на документа")}</h3>
                 <div
                   class="proof__transcript-body"
                   tabindex="0"
-                  aria-label={primary.transcriptIsSummary ? 'Резюме на документа — област с превъртане' : 'Пълен текст на референцията — област с превъртане'}
+                  aria-label={primary.transcriptIsSummary ? t("Резюме на документа — област с превъртане") : t("Пълен текст на референцията — област с превъртане")}
                 >
                   {primary.transcript
                     .split(/\n{2,}/)
@@ -83,7 +87,7 @@ const attribution = primary
               <button
                 class="proof__preview"
                 type="button"
-                aria-label={`Увеличете документа: ${primary.title}`}
+                aria-label={(locale === "en" ? "Enlarge document: " : "Увеличете документа: ") + primary.title}
                 data-proof-open
               >
                 <Image
@@ -93,12 +97,12 @@ const attribution = primary
                   sizes="(min-width: 64rem) 30vw, 100vw"
                   loading="lazy"
                 />
-                <span aria-hidden="true">Увеличете</span>
+                <span aria-hidden="true">{t("Увеличете")}</span>
               </button>
               <p class="proof__document-title">{primary.title}</p>
               {primary.pdfHref && (
                 <a class="proof__pdf" href={primary.pdfHref} target="_blank" rel="noopener noreferrer">
-                  Отворете PDF <span aria-hidden="true">↗</span>
+                  {locale === 'en' ? 'Open the original PDF' : 'Отворете PDF'} <span aria-hidden="true">↗</span>
                 </a>
               )}
             </div>
@@ -119,7 +123,7 @@ const attribution = primary
           <dialog class="proof__lightbox" data-proof-dialog aria-label={primary.title}>
             <button class="proof__lightbox-close" type="button" data-proof-close>
               <span aria-hidden="true">×</span>
-              <span class="sr-only">Затворете документа</span>
+              <span class="sr-only">{t("Затворете документа")}</span>
             </button>
             <div class="proof__lightbox-inner">
               <Image

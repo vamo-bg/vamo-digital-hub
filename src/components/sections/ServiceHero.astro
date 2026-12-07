@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+
 import Button from '../ui/Button.astro';
 import NetworkPattern from '../ui/NetworkPattern.astro';
 import type { ImageMetadata } from 'astro';
@@ -20,13 +24,13 @@ const { title, statement, details, image, imageAlt, backgroundImage } = Astro.pr
   <NetworkPattern />
   <div class="service-hero__shell">
     <div class="service-hero__copy">
-      <p class="service-hero__context">Решение / {title}</p>
+      <p class="service-hero__context">{t("Решение")} / {title}</p>
       <h1>{title}</h1>
       <p class="service-hero__statement">{statement}</p>
       <p class="service-hero__details">{details}</p>
       <div class="service-hero__actions">
-        <Button href="/kontakti/" size="lg">Започнете с опознавателен разговор</Button>
-        <a class="service-hero__secondary" href="#kak-rabotim">Вижте как работим</a>
+        <Button href={routeHref("/kontakti/", locale)} hreflang={fallbackLanguage("/kontakti/", locale)} size="lg">{t("Започнете с опознавателен разговор")}</Button>
+        <a class="service-hero__secondary" href="#kak-rabotim">{t("Вижте как работим")}</a>
       </div>
     </div>
 

@@ -1,19 +1,23 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import Button from '../ui/Button.astro';
 ---
 
 <section class="growth-intro" aria-labelledby="growth-intro-title">
   <div class="growth-intro__inner">
-    <h2 id="growth-intro-title">Превръщаме вашите идеи в съдържание, публичност и възможности за развитие</h2>
+    <h2 id="growth-intro-title">{t("Превръщаме вашите идеи в съдържание, публичност и възможности за развитие")}</h2>
     <div class="growth-intro__message">
       <h3>
-        <span>Привличате реални запитвания</span>
-        <span>и изграждате ясна система за растеж</span>
+        <span>{t("Привличате реални запитвания")}</span>
+        <span>{t("и изграждате ясна система за растеж")}</span>
       </h3>
-      <p class="growth-intro__lead">Без да гадаете какво работи и къде изтича бюджетът ви.</p>
-      <p>Подреждаме стратегия, съдържание и публичност в ясна система, която води до реални резултати — не до хаотичен маркетинг.</p>
+      <p class="growth-intro__lead">{t("Без да гадаете какво работи и къде изтича бюджетът ви.")}</p>
+      <p>{t("Подреждаме стратегия, съдържание и публичност в ясна система, която води до реални резултати — не до хаотичен маркетинг.")}</p>
       <div class="growth-intro__action">
-        <Button href="/kontakti/" variant="primary" size="lg">Обсъдете идеята си</Button>
+        <Button href={routeHref("/kontakti/", locale)} hreflang={fallbackLanguage("/kontakti/", locale)} variant="primary" size="lg">{t("Обсъдете идеята си")}</Button>
       </div>
     </div>
   </div>

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import Button from '../ui/Button.astro';
 
 interface Props {
@@ -10,12 +14,12 @@ interface Props {
 }
 
 const {
-  title = 'С кого работим?',
+  title = t("С кого работим?"),
   positiveText =
-    'Работим с бизнеси и организации, които искат яснота, структура и дългосрочен растеж.',
+    t("Работим с бизнеси и организации, които искат яснота, структура и дългосрочен растеж."),
   boundaryText =
-    'Най-полезни сме на партньори, които ценят качеството, ясния процес и дългосрочните резултати.',
-  ctaLabel = 'Разберете дали сме вашият партньор',
+    t("Най-полезни сме на партньори, които ценят качеството, ясния процес и дългосрочните резултати."),
+  ctaLabel = t("Разберете дали сме вашият партньор"),
   ctaHref = '/kontakti/',
 } = Astro.props;
 ---
@@ -29,7 +33,7 @@ const {
       <p class="audience__boundary">{boundaryText}</p>
 
       <div class="audience__action">
-        <Button href={ctaHref} variant="primary" size="md">
+        <Button href={routeHref(ctaHref, locale)} hreflang={fallbackLanguage(ctaHref, locale)} variant="primary" size="md">
           {ctaLabel}
         </Button>
       </div>

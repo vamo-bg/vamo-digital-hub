@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
@@ -14,8 +18,8 @@ interface Props {
 
 const {
   excludeExpertId,
-  title = 'Експертна мрежа, която работи за вашия резултат',
-  description = 'Вместо да търсите и управлявате различни специалисти, ние подбираме точните хора за всеки проект и координираме целия процес.',
+  title = t("Експертна мрежа, която работи за вашия резултат"),
+  description = t("Вместо да търсите и управлявате различни специалисти, ние подбираме точните хора за всеки проект и координираме целия процес."),
 } = Astro.props;
 
 const experts = (await getCollection('eksperti'))
@@ -44,8 +48,8 @@ const experts = (await getCollection('eksperti'))
         <p>{description}</p>
       </div>
 
-      <Button href={site.expertNetwork.archiveHref} variant="primary" size="md">
-        Вижте всички експерти
+      <Button href={site.expertNetwork.archiveHref} hreflang={locale === "en" ? "bg" : undefined} variant="primary" size="md">
+        {t("Вижте всички експерти")}
       </Button>
     </div>
 

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import SolutionDetailPage from '../../../components/sections/SolutionDetailPage.astro';
+import { englishServiceSlugs } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const solutions = await getCollection('solutionsEn', ({ data }) => !data.draft);
+  const originals = await getCollection('resheniya', ({ data }) => !data.draft);
+  const originalIds = new Set(originals.map(({ id }) => id));
+  const translatedIds = new Set(solutions.map(({ id }) => id));
+  for (const id of Object.keys(englishServiceSlugs)) {
+    if (!translatedIds.has(id) || !originalIds.has(id)) {
+      throw new Error('Missing published solution for language pair: ' + id);
+    }
+  }
+  return solutions.map((solution) => {
+    const slug = englishServiceSlugs[solution.id];
+    if (!slug || !originalIds.has(solution.id)) throw new Error('Unpaired English solution: ' + solution.id);
+    return { params: { slug }, props: { solution } };
+  });
+}
+
+const { solution } = Astro.props;
+---
+
+<SolutionDetailPage solution={solution} />

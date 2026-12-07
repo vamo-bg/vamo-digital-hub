@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectDetailPage from '../../../components/sections/ProjectDetailPage.astro';
+import { englishProjectSlugs } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('portfolioEn', ({ data }) => !data.draft);
+  const originals = await getCollection('portfolio', ({ data }) => !data.draft);
+  const originalIds = new Set(originals.map(({ id }) => id));
+  const translatedIds = new Set(projects.map(({ id }) => id));
+  for (const id of Object.keys(englishProjectSlugs)) {
+    if (!originalIds.has(id) || !translatedIds.has(id)) throw new Error('Missing published project for language pair: ' + id);
+  }
+  return projects.map((project) => {
+    const slug = englishProjectSlugs[project.id];
+    if (!slug) throw new Error('Unpaired English project: ' + project.id);
+    return { params: { slug }, props: { project } };
+  });
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectDetailPage project={project} />

@@ -94,8 +94,8 @@ const process = defineCollection({
   }),
 });
 
-const resheniya = defineCollection({
-  loader: glob({ base: './src/content/resheniya', pattern: contentPattern }),
+const serviceCollection = (base: string) => defineCollection({
+  loader: glob({ base, pattern: contentPattern }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
@@ -183,8 +183,11 @@ const resheniya = defineCollection({
     }),
 });
 
-const portfolio = defineCollection({
-  loader: glob({ base: './src/content/portfolio', pattern: contentPattern }),
+const resheniya = serviceCollection('./src/content/resheniya');
+const solutionsEn = serviceCollection('./src/content/solutions-en');
+
+const projectCollection = (base: string) => defineCollection({
+  loader: glob({ base, pattern: contentPattern }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
@@ -304,6 +307,9 @@ const portfolio = defineCollection({
     }),
 });
 
+const portfolio = projectCollection('./src/content/portfolio');
+const portfolioEn = projectCollection('./src/content/portfolio-en');
+
 const eksperti = defineCollection({
   loader: glob({ base: './src/content/eksperti', pattern: contentPattern }),
   schema: ({ image }) =>
@@ -326,8 +332,8 @@ const eksperti = defineCollection({
     }),
 });
 
-const blog = defineCollection({
-  loader: glob({ base: './src/content/blog', pattern: contentPattern }),
+const blogCollection = (base: string) => defineCollection({
+  loader: glob({ base, pattern: contentPattern }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
@@ -364,6 +370,9 @@ const blog = defineCollection({
     }),
 });
 
+const blog = blogCollection('./src/content/blog');
+const blogEn = blogCollection('./src/content/blog-en');
+
 const sertifikati = defineCollection({
   loader: glob({ base: './src/content/sertifikati', pattern: contentPattern }),
   schema: z.object({
@@ -394,9 +403,12 @@ export const collections = {
   about,
   process,
   resheniya,
+  solutionsEn,
   portfolio,
+  portfolioEn,
   eksperti,
   blog,
+  blogEn,
   sertifikati,
   legal,
 };

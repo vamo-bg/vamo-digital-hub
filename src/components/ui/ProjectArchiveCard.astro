@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { projectPosterUrl, projectVideoId } from '../../lib/project-poster';
@@ -19,48 +23,50 @@ const {
   preview = false,
 } = Astro.props;
 const { title, description, coverImage, coverAlt, year, projectType, status } = project.data;
+const projectHref = "/portfolio/" + project.id + "/";
+const targetLanguage = fallbackLanguage(projectHref, locale);
 const posterId = !coverImage ? projectVideoId(project.data) : undefined;
 ---
 
 <article class:list={['archive-card', { 'archive-card--featured': featured }] }>
-  <a href={`/portfolio/${project.id}/`}>
+  <a href={routeHref(projectHref, locale)} hreflang={targetLanguage}>
     <div class:list={['archive-card__media', { 'archive-card__media--video': Boolean(posterId) }]}>
       {
         coverImage ? (
           <Image
             src={coverImage}
-            alt={coverAlt ?? ''}
+            alt={t(coverAlt ?? "")}
             widths={[560, 900, 1280, 1600]}
             sizes={featured ? '(min-width: 64rem) 60vw, 100vw' : '(min-width: 64rem) 42vw, 100vw'}
             loading={featured ? 'eager' : 'lazy'}
           />
         ) : posterId ? (
-          <img src={projectPosterUrl(posterId)} alt={`Кадър от видеото за проекта „${title}“`} width="640" height="360" loading="lazy" />
+          <img src={projectPosterUrl(posterId)} alt={locale === "en" ? "Video still from " + t(title) : "Кадър от видеото за проекта „" + title + "“"} width="640" height="360" loading="lazy" />
         ) : (
           <span class="archive-card__placeholder" aria-hidden="true">
-            <span>{projectType ?? 'Проект на ВАМО'}</span>
+            <span>{t(projectType ?? "Проект на ВАМО")}</span>
           </span>
         )
       }
-      {status === 'current' && <span class="archive-card__status">В изпълнение</span>}
-      {posterId && <span class="archive-card__video-label">Видео</span>}
-      {preview && <span class="archive-card__preview">Примерен проект</span>}
+      {status === 'current' && <span class="archive-card__status">{t("В изпълнение")}</span>}
+      {posterId && <span class="archive-card__video-label">{t("Видео")}</span>}
+      {preview && <span class="archive-card__preview">{t("Примерен проект")}</span>}
     </div>
 
     <div class="archive-card__content">
       <p class="archive-card__meta">
-        {clientName && <span>{clientName}</span>}
-        {year && <span>{year}</span>}
-        {projectType && <span>{projectType}</span>}
+        {clientName && <span>{t(clientName)}</span>}
+        {year && <span>{typeof year === "string" ? t(year) : year}</span>}
+        {projectType && <span>{t(projectType)}</span>}
       </p>
-      <h2>{title}</h2>
-      <p class="archive-card__description">{description}</p>
+      <h2>{t(title)}</h2>
+      <p class="archive-card__description">{t(description)}</p>
       {serviceNames.length > 0 && (
-        <ul aria-label="Свързани решения">
+        <ul aria-label={t("Свързани решения")}>
           {serviceNames.map((service) => <li>{service}</li>)}
         </ul>
       )}
-      <span class="archive-card__action">Разгледайте проекта <span aria-hidden="true">→</span></span>
+      <span class="archive-card__action">{t("Разгледайте проекта")}{targetLanguage === 'bg' && ' (in Bulgarian)'} <span aria-hidden="true">→</span></span>
     </div>
   </a>
 </article>

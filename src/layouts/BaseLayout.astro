@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, getTranslatedPaths } from "../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -7,6 +11,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import ConsentBanner from '../components/layout/ConsentBanner.astro';
 import { site } from '../data/site';
+import englishSocialFallback from '../assets/portfolio/portfolio-hero-network.png';
 
 interface Props {
   title: string;
@@ -45,6 +50,8 @@ const hasSiteSuffix = title === siteName || title.endsWith(` | ${siteName}`);
 const pageTitle = titleSuffix && !hasSiteSuffix ? `${title} | ${siteName}` : title;
 const socialPageTitle = socialTitle ?? pageTitle;
 const canonicalUrl = new URL(canonical, Astro.site ?? Astro.url);
+const alternateBase = Astro.site ?? Astro.url;
+const translations = getTranslatedPaths(Astro.url.pathname);
 /**
  * Facebook, LinkedIn и X показват 1200×630. Всичко друго го режат сами, обикновено
  * през средата на лицето или текста. Затова тук се изрязва предварително, а
@@ -53,14 +60,15 @@ const canonicalUrl = new URL(canonical, Astro.site ?? Astro.url);
  */
 /* По-малките изображения се използват в оригиналния си размер, без увеличение.
  * Общата картичка е резервен вариант само за страници без собствена снимка. */
+const socialSource = image ?? (locale === 'en' ? englishSocialFallback : undefined);
 const canMakeCard =
-  image && typeof image === 'object' && 'src' in image
-    ? image.width >= 1200 && image.height >= 630
+  socialSource && typeof socialSource === 'object' && 'src' in socialSource
+    ? socialSource.width >= 1200 && socialSource.height >= 630
     : false;
 
 const socialImage = canMakeCard
   ? await getImage({
-      src: image as ImageMetadata,
+      src: socialSource as ImageMetadata,
       width: 1200,
       height: 630,
       fit: 'cover',
@@ -69,13 +77,13 @@ const socialImage = canMakeCard
   : null;
 
 const socialImageUrl = new URL(
-  socialImage?.src ?? (typeof image === 'string' || image instanceof URL ? image : image?.src) ?? '/og-home.jpg',
+  socialImage?.src ?? (typeof socialSource === 'string' || socialSource instanceof URL ? socialSource : socialSource?.src) ?? '/og-home.jpg',
   Astro.site ?? Astro.url,
 );
-const socialImageDimensions = socialImage || !image
+const socialImageDimensions = socialImage || !socialSource
   ? { width: 1200, height: 630 }
-  : typeof image === 'object' && 'src' in image
-    ? { width: image.width, height: image.height }
+  : typeof socialSource === 'object' && 'src' in socialSource
+    ? { width: socialSource.width, height: socialSource.height }
     : undefined;
 const hasHeader = Astro.slots.has('header');
 const hasFooter = Astro.slots.has('footer');
@@ -95,17 +103,17 @@ const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${siteOrigin}#organization`,
-  name: site.legalName,
+  name: t(site.legalName),
   alternateName: site.name,
   url: siteOrigin,
   logo: new URL('/favicon-192.png', Astro.site ?? Astro.url).href,
-  description: `${site.tagline}, ${site.description}`,
+  description: `${t(site.tagline)}, ${t(site.description)}`,
   telephone: site.contact.phone.href.replace('tel:', ''),
   email: site.contact.email.href.replace('mailto:', ''),
   address: {
     '@type': 'PostalAddress',
-    streetAddress: site.postalAddress.street,
-    addressLocality: site.postalAddress.locality,
+    streetAddress: t(site.postalAddress.street),
+    addressLocality: t(site.postalAddress.locality),
     addressCountry: site.postalAddress.country,
   },
   sameAs: site.socials
@@ -125,13 +133,13 @@ const websiteSchema = {
   '@id': `${siteOrigin}#website`,
   url: siteOrigin,
   name: site.name,
-  inLanguage: 'bg',
+  inLanguage: locale,
   publisher: { '@id': `${siteOrigin}#organization` },
 };
 ---
 
 <!doctype html>
-<html lang="bg">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -240,6 +248,13 @@ const websiteSchema = {
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <link rel="canonical" href={canonicalUrl} />
+    {translations && (
+      <>
+        <link rel="alternate" hreflang="bg" href={new URL(translations.bg, alternateBase)} />
+        <link rel="alternate" hreflang="en" href={new URL(translations.en, alternateBase)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(translations.bg, alternateBase)} />
+      </>
+    )}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
@@ -252,21 +267,21 @@ const websiteSchema = {
     */}
     <link
       rel="preload"
-      href="/fonts/montserrat-700-cyrillic.woff2"
+      href={locale === "en" ? "/fonts/montserrat-700-latin.woff2" : "/fonts/montserrat-700-cyrillic.woff2"}
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/pt-sans-400-cyrillic.woff2"
+      href={locale === "en" ? "/fonts/pt-sans-400-latin.woff2" : "/fonts/pt-sans-400-cyrillic.woff2"}
       as="font"
       type="font/woff2"
       crossorigin
     />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:locale" content={locale === "en" ? "en_GB" : "bg_BG"} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={socialPageTitle} />
     <meta property="og:description" content={description} />
@@ -295,7 +310,7 @@ const websiteSchema = {
         title="Google Tag Manager"></iframe>
     </noscript>
 
-    <a class="skip-link" href="#main-content">Към основното съдържание</a>
+    <a class="skip-link" href="#main-content">{t("Към основното съдържание")}</a>
     {!hideHeader && (
       <header class="page-header">
         {hasHeader ? <slot name="header" /> : <Header />}

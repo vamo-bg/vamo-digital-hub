@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, homeHref, routeHref, getTranslatedPaths, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import logo from '../../../resources/VAMO-color.png';
 import Button from '../ui/Button.astro';
@@ -15,57 +19,59 @@ interface NavItem extends NavLink {
 }
 interface Props { ctaLabel?: string; ctaHref?: string; }
 
-const { ctaLabel = 'Започни оттук', ctaHref = '/zapochni-ottuk/' } = Astro.props;
+const { ctaLabel = t("Започни оттук"), ctaHref = '/zapochni-ottuk/' } = Astro.props;
 
 const navItems: NavItem[] = [
-  { label: 'Начало', href: '/' },
-  { label: 'Решения', href: '/resheniya/', menuType: 'mega', children: [
-    { label: 'Дизайн и рекламни материали', href: '/resheniya/dizayn-i-reklamni-materiali/', description: 'Визуална идентичност, печатни и рекламни решения.', icon: 'paint-brush' },
-    { label: 'Подкаст и интервю формати', href: '/resheniya/podkast-i-intervyu-formati/', description: 'Формати за устойчив диалог и публично присъствие.', icon: 'microphone-stage' },
-    { label: 'Събития и логистика', href: '/resheniya/sabitiya-i-logistika/', description: 'Цялостна организация на събития — от идеята до изпълнението.', icon: 'calendar-check' },
-    { label: 'EU Visibility & Compliance', href: '/resheniya/eu-visibility-compliance/', description: 'Публичност, отчетност и доказателствени пакети по европейски проекти.', icon: 'seal-check' },
-    { label: 'Комуникации и PR', href: '/resheniya/komunikatsii-i-pr/', description: 'Стратегия, медийно присъствие и управление на публичен образ.', icon: 'megaphone' },
-    { label: 'Видео и филмово производство', href: '/resheniya/video-i-filmovo-proizvodstvo/', description: 'Документални, имиджови и рекламни видеа с ясен разказ.', icon: 'video-camera' },
-    { label: 'Всички решения', href: '/resheniya/' },
+  { label: t("Начало"), href: homeHref(locale) },
+  { label: t("Решения"), href: '/resheniya/', menuType: 'mega', children: [
+    { label: t("Дизайн и рекламни материали"), href: '/resheniya/dizayn-i-reklamni-materiali/', description: t("Визуална идентичност, печатни и рекламни решения."), icon: 'paint-brush' },
+    { label: t("Подкаст и интервю формати"), href: '/resheniya/podkast-i-intervyu-formati/', description: t("Формати за устойчив диалог и публично присъствие."), icon: 'microphone-stage' },
+    { label: t("Събития и логистика"), href: '/resheniya/sabitiya-i-logistika/', description: t("Цялостна организация на събития — от идеята до изпълнението."), icon: 'calendar-check' },
+    { label: 'EU Visibility & Compliance', href: '/resheniya/eu-visibility-compliance/', description: t("Публичност, отчетност и доказателствени пакети по европейски проекти."), icon: 'seal-check' },
+    { label: t("Комуникации и PR"), href: '/resheniya/komunikatsii-i-pr/', description: t("Стратегия, медийно присъствие и управление на публичен образ."), icon: 'megaphone' },
+    { label: t("Видео и филмово производство"), href: '/resheniya/video-i-filmovo-proizvodstvo/', description: t("Документални, имиджови и рекламни видеа с ясен разказ."), icon: 'video-camera' },
+    { label: t("Всички решения"), href: '/resheniya/' },
   ] },
-  { label: 'За нас', href: '/za-nas/', children: [
-    { label: 'Кои сме ние', href: '/za-nas/' },
-    { label: 'Нашата мисия', href: '/misiya/' },
-    { label: 'Как работим', href: '/kak-rabotim/' },
-    { label: 'Клиенти', href: '/klienti/' },
+  { label: t("За нас"), href: '/za-nas/', children: [
+    { label: t("Кои сме ние"), href: '/za-nas/' },
+    { label: t("Нашата мисия"), href: '/misiya/' },
+    { label: t("Как работим"), href: '/kak-rabotim/' },
+    { label: t("Клиенти"), href: '/klienti/' },
   ] },
-  { label: 'Референции', href: '/referentsii/' },
-  { label: 'Експертна мрежа', href: '/ekspertna-mrezha/' },
-  { label: 'Портфолио', href: '/portfolio/' },
-  { label: 'Блог', href: '/blog/' },
-  { label: 'Контакт', href: '/kontakti/' },
+  { label: t("Референции"), href: '/referentsii/' },
+  { label: t("Експертна мрежа"), href: '/ekspertna-mrezha/' },
+  { label: t("Портфолио"), href: '/portfolio/' },
+  { label: t("Блог"), href: '/blog/' },
+  { label: t("Контакт"), href: '/kontakti/' },
 ];
 
-const currentPath = Astro.url.pathname;
-const isCurrent = (href: string) => href === '/' ? currentPath === href : currentPath.startsWith(href);
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
+const alternateLocale = locale === "en" ? "bg" : "en";
+const alternatePath = getTranslatedPaths(currentPath)?.[alternateLocale];
+const isCurrent = (href: string) => href === homeHref(locale) ? currentPath === href : currentPath.startsWith(routeHref(href, locale));
 ---
 
 <div class="site-header" data-site-header data-scroll-state="visible">
   <div class="site-header__inner">
-    <a class="site-header__logo" href="/" aria-label="VAMO, начало">
+    <a class="site-header__logo" href={homeHref(locale)} aria-label={t("VAMO, начало")}>
       <Image src={logo} alt="" width={236} height={71} widths={[236, 472]} sizes="118px" loading="eager" />
     </a>
 
-    <nav class="desktop-nav" aria-label="Основна навигация">
+    <nav class="desktop-nav" aria-label={t("Основна навигация")}>
       <ul>
         {navItems.map((item) => (
           <li>
             {item.children ? (
               <div class:list={['nav-parent', item.menuType === 'mega' && 'nav-parent--mega']}>
-                <a class="nav-parent__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+                <a class="nav-parent__link" href={routeHref(item.href, locale)} hreflang={fallbackLanguage(item.href, locale)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
                 <details class:list={['nav-dropdown', item.menuType === 'mega' && 'nav-dropdown--mega']}>
-                  <summary aria-label={`Отвори меню „${item.label}“`}>
+                  <summary aria-label={locale === "en" ? "Open " + item.label + " menu" : "Отвори меню „" + item.label + "“"}>
                     <span class="dropdown-arrow" aria-hidden="true" />
                   </summary>
                   <ul class:list={['nav-dropdown__menu', item.menuType === 'mega' && 'mega-menu']}>
                     {item.children.map((child) => (
                       <li class:list={[child.description && 'mega-menu__item', !child.description && 'mega-menu__all']}>
-                        <a href={child.href} aria-current={currentPath === child.href ? 'page' : undefined}>
+                        <a href={routeHref(child.href, locale)} hreflang={fallbackLanguage(child.href, locale)} aria-current={currentPath === routeHref(child.href, locale) ? 'page' : undefined}>
                           {child.description && (
                             <i
                               class:list={['mega-menu__icon', 'ph', `ph-${child.icon}`]}
@@ -84,45 +90,48 @@ const isCurrent = (href: string) => href === '/' ? currentPath === href : curren
                 </details>
               </div>
             ) : (
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+              <a href={routeHref(item.href, locale)} hreflang={fallbackLanguage(item.href, locale)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
             )}
           </li>
         ))}
       </ul>
     </nav>
 
-    <Button class="site-header__cta" href={ctaHref} size="sm">{ctaLabel}</Button>
+    <div class="site-header__actions">
+      {alternatePath && <a class="site-header__language" href={alternatePath} hreflang={alternateLocale} lang={alternateLocale} aria-label={locale === "en" ? "Български" : "English"}>{locale === "en" ? "BG" : "EN"}</a>}
+      <Button class="site-header__cta" href={ctaHref} hreflang={locale === "en" ? "bg" : undefined} size="sm">{ctaLabel}</Button>
+    </div>
 
     <details class="mobile-nav">
       <summary>
-        <span class="mobile-nav__label">Меню</span>
+        <span class="mobile-nav__label">{t("Меню")}</span>
         <span class="mobile-nav__icon" aria-hidden="true"><span></span><span></span></span>
       </summary>
-      <nav class="mobile-nav__panel" aria-label="Мобилна навигация">
+      <nav class="mobile-nav__panel" aria-label={t("Мобилна навигация")}>
         <ul>
           {navItems.map((item) => (
             <li>
               {item.children ? (
                 <div class="mobile-nav__branch">
-                  <a class="mobile-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+                  <a class="mobile-nav__link" href={routeHref(item.href, locale)} hreflang={fallbackLanguage(item.href, locale)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
                   <details class="mobile-dropdown">
-                    <summary aria-label={`Отвори меню „${item.label}“`}>
+                    <summary aria-label={locale === "en" ? "Open " + item.label + " menu" : "Отвори меню „" + item.label + "“"}>
                       <span class="dropdown-arrow" aria-hidden="true" />
                     </summary>
                     <ul>
                       {item.children.map((child) => (
-                        <li><a href={child.href} aria-current={currentPath === child.href ? 'page' : undefined}>{child.label}</a></li>
+                        <li><a href={routeHref(child.href, locale)} hreflang={fallbackLanguage(child.href, locale)} aria-current={currentPath === routeHref(child.href, locale) ? 'page' : undefined}>{child.label}</a></li>
                       ))}
                     </ul>
                   </details>
                 </div>
               ) : (
-                <a class="mobile-nav__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+                <a class="mobile-nav__link" href={routeHref(item.href, locale)} hreflang={fallbackLanguage(item.href, locale)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
               )}
             </li>
           ))}
         </ul>
-        <Button class="mobile-nav__cta" href={ctaHref}>{ctaLabel}</Button>
+        <Button class="mobile-nav__cta" href={ctaHref} hreflang={locale === "en" ? "bg" : undefined}>{ctaLabel}</Button>
       </nav>
     </details>
   </div>
@@ -180,6 +189,27 @@ const isCurrent = (href: string) => href === '/' ? currentPath === href : curren
 </script>
 
 <style>
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .site-header__language:focus-visible {
+    outline: 2px solid var(--color-focus);
+  }
+
+  .site-header__language {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
   .site-header {
     position: fixed;
     z-index: 50;

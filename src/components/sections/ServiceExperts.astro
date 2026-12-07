@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+
 import type { CollectionEntry } from 'astro:content';
 
 import ExpertCard from '../ui/ExpertCard.astro';
@@ -16,8 +20,8 @@ const orderedExperts = [...experts].sort(ivanFirst());
   <section class="service-experts" aria-labelledby="service-experts-title">
     <div class="service-experts__inner">
       <header class="service-experts__heading">
-        <h2 id="service-experts-title">Експерти за тази задача</h2>
-        <p>Хората се включват според конкретната нужда и работят в координация с целия проект.</p>
+        <h2 id="service-experts-title">{t("Експерти за тази задача")}</h2>
+        <p>{t("Хората се включват според конкретната нужда и работят в координация с целия проект.")}</p>
       </header>
       <div class="service-experts__grid">
         {orderedExperts.map((expert) => <ExpertCard expert={expert} />)}

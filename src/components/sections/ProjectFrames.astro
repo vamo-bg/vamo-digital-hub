@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -52,7 +56,7 @@ const frames = items.map((item) => {
     <section
       class:list={['frames', { 'frames--seamless': seamless }]}
       aria-labelledby={title ? 'project-frames-title' : undefined}
-      aria-label={title ? undefined : 'Кадри от проекта'}
+      aria-label={title ? undefined : t("Кадри от проекта")}
     >
       <div class:list={['frames__shell', { 'frames__shell--untitled': !title }]}>
         {title && (
@@ -63,13 +67,13 @@ const frames = items.map((item) => {
         )}
         <div class="frames__controls">
           <p class="frames__count">
-            <span>{items.length}</span> кадъра
+            <span>{items.length}</span> {locale === "en" ? (items.length === 1 ? "image" : "images") : "кадъра"}
           </p>
-          <div class="frames__buttons" aria-label="Управление на галерията">
-            <button type="button" data-frames-previous aria-label="Предишни кадри">
+          <div class="frames__buttons" aria-label={t("Управление на галерията")}>
+            <button type="button" data-frames-previous aria-label={t("Предишни кадри")}>
               <i class="ph ph-arrow-left" aria-hidden="true"></i>
             </button>
-            <button type="button" data-frames-next aria-label="Следващи кадри">
+            <button type="button" data-frames-next aria-label={t("Следващи кадри")}>
               <i class="ph ph-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
@@ -79,7 +83,7 @@ const frames = items.map((item) => {
       <ul
         class="frames__track"
         tabindex="0"
-        aria-label={`${title} — превъртете хоризонтално за още кадри`}
+        aria-label={title + (locale === "en" ? " — scroll horizontally for more images" : " — превъртете хоризонтално за още кадри")}
       >
         {frames.map((item, index) => (
           <li class="frames__item">
@@ -88,7 +92,7 @@ const frames = items.map((item) => {
                 class="frames__open"
                 type="button"
                 data-frame-index={index}
-                aria-label={`Отворете кадър ${index + 1} от ${items.length}`}
+                aria-label={locale === "en" ? "Open image " + (index + 1) + " of " + items.length : `Отворете кадър ${index + 1} от ${items.length}`}
               >
                 <Image
                   src={item.image}
@@ -105,22 +109,22 @@ const frames = items.map((item) => {
         ))}
       </ul>
 
-      <dialog class="frames__lightbox" aria-label="Преглед на кадрите от проекта">
+      <dialog class="frames__lightbox" aria-label={t("Преглед на кадрите от проекта")}>
         <div class="frames__lightbox-bar">
           <p data-lightbox-count></p>
-          <button type="button" data-lightbox-close aria-label="Затворете галерията">
+          <button type="button" data-lightbox-close aria-label={t("Затворете галерията")}>
             <i class="ph ph-x" aria-hidden="true"></i>
           </button>
         </div>
         <div class="frames__lightbox-stage">
-          <button type="button" data-lightbox-previous aria-label="Предишен кадър">
+          <button type="button" data-lightbox-previous aria-label={t("Предишен кадър")}>
             <i class="ph ph-arrow-left" aria-hidden="true"></i>
           </button>
           <figure>
             <img data-lightbox-image alt="" />
             <figcaption data-lightbox-caption></figcaption>
           </figure>
-          <button type="button" data-lightbox-next aria-label="Следващ кадър">
+          <button type="button" data-lightbox-next aria-label={t("Следващ кадър")}>
             <i class="ph ph-arrow-right" aria-hidden="true"></i>
           </button>
         </div>

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import { projectPosterUrl } from '../../lib/project-poster';
 
@@ -37,34 +41,34 @@ const usesVideoPoster = !coverImage && Boolean(videoId);
 
 <article class:list={['project-showcase', `project-showcase--${variant}`, { 'project-showcase--preview': isPreview, 'project-showcase--video': usesVideoPoster }]}>
   {id && !isPreview ? (
-    <a href={`/portfolio/${id}/`}>
+    <a href={routeHref("/portfolio/" + id + "/", locale)} hreflang={fallbackLanguage("/portfolio/" + id + "/", locale)}>
       <div class:list={['project-showcase__media', { 'project-showcase__media--contain': coverPresentation === 'contain' }]}>
         {coverImage ? (
           <Image
             src={coverImage}
-            alt={coverAlt ?? title}
+            alt={t(coverAlt ?? title)}
             widths={[640, 960, 1280]}
             sizes={variant === 'featured' ? '(min-width: 64rem) 58vw, 100vw' : '(min-width: 64rem) 38vw, 100vw'}
             loading="lazy"
           />
         ) : videoId ? (
-          <img src={projectPosterUrl(videoId)} alt={`Кадър от видеото за проекта „${title}“`} width="640" height="360" loading="lazy" />
+          <img src={projectPosterUrl(videoId)} alt={locale === "en" ? "Video still from " + t(title) : "Кадър от видеото за проекта „" + title + "“"} width="640" height="360" loading="lazy" />
         ) : (
           <span class="project-showcase__placeholder" aria-hidden="true">
-            <span>{projectType ?? 'Проект на ВАМО'}</span>
+            <span>{projectType ?? t("Проект на ВАМО")}</span>
           </span>
         )}
-        {status === 'current' && <span class="project-showcase__status">В изпълнение</span>}
-        {!coverImage && videoId && <span class="project-showcase__video-label">Видео</span>}
+        {status === 'current' && <span class="project-showcase__status">{t("В изпълнение")}</span>}
+        {!coverImage && videoId && <span class="project-showcase__video-label">{t("Видео")}</span>}
       </div>
       <div class="project-showcase__content">
         <div class="project-showcase__meta">
-          {clientName && <span>{clientName}</span>}
-          {projectType && <span>{projectType}</span>}
-          {year && <span>{year}</span>}
+          {clientName && <span>{t(clientName)}</span>}
+          {projectType && <span>{t(projectType)}</span>}
+          {year && <span>{typeof year === "string" ? t(year) : year}</span>}
         </div>
-        <h3>{title}</h3>
-        <span class="project-showcase__action">Вижте проекта <span aria-hidden="true">→</span></span>
+        <h3>{t(title)}</h3>
+        <span class="project-showcase__action">{t("Вижте проекта")} <span aria-hidden="true">→</span></span>
       </div>
     </a>
   ) : (
@@ -73,30 +77,30 @@ const usesVideoPoster = !coverImage && Boolean(videoId);
         {coverImage ? (
           <Image
             src={coverImage}
-            alt={coverAlt ?? title}
+            alt={t(coverAlt ?? title)}
             widths={[640, 960, 1280]}
             sizes={variant === 'featured' ? '(min-width: 64rem) 58vw, 100vw' : '(min-width: 64rem) 38vw, 100vw'}
             loading="lazy"
           />
         ) : videoId ? (
-          <img src={projectPosterUrl(videoId)} alt={`Кадър от видеото за проекта „${title}“`} width="640" height="360" loading="lazy" />
+          <img src={projectPosterUrl(videoId)} alt={locale === "en" ? "Video still from " + t(title) : "Кадър от видеото за проекта „" + title + "“"} width="640" height="360" loading="lazy" />
         ) : (
           <span class="project-showcase__placeholder" aria-hidden="true">
-            <span>{projectType ?? 'Проект на ВАМО'}</span>
+            <span>{projectType ?? t("Проект на ВАМО")}</span>
           </span>
         )}
-        {status === 'current' && <span class="project-showcase__status">В изпълнение</span>}
-        {!coverImage && videoId && <span class="project-showcase__video-label">Видео</span>}
+        {status === 'current' && <span class="project-showcase__status">{t("В изпълнение")}</span>}
+        {!coverImage && videoId && <span class="project-showcase__video-label">{t("Видео")}</span>}
       </div>
       <div class="project-showcase__content">
-        <span class="project-showcase__preview-label">Примерна визуализация</span>
+        <span class="project-showcase__preview-label">{t("Примерна визуализация")}</span>
         <div class="project-showcase__meta">
-          {clientName && <span>{clientName}</span>}
-          {projectType && <span>{projectType}</span>}
-          {year && <span>{year}</span>}
+          {clientName && <span>{t(clientName)}</span>}
+          {projectType && <span>{t(projectType)}</span>}
+          {year && <span>{typeof year === "string" ? t(year) : year}</span>}
         </div>
-        <h3>{title}</h3>
-        <span class="project-showcase__pending">Страницата на проекта предстои</span>
+        <h3>{t(title)}</h3>
+        <span class="project-showcase__pending">{t("Страницата на проекта предстои")}</span>
       </div>
     </div>
   )}

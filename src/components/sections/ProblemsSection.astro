@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { homeProblems } from '../../data/home';
 import ProblemCard from '../ui/ProblemCard.astro';
 
@@ -6,7 +10,7 @@ interface Props {
   title?: string;
 }
 
-const { title = 'Къде губите възможности в момента?' } = Astro.props;
+const { title = t("Къде губите възможности в момента?") } = Astro.props;
 ---
 
 <section class="problems" aria-labelledby="problems-title">

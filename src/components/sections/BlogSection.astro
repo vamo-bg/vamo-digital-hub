@@ -1,10 +1,14 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
 import BlogTeaser from '../ui/BlogTeaser.astro';
 
-const allArticles = await getCollection('blog');
+const allArticles = await getCollection(locale === 'en' ? 'blogEn' : 'blog');
 const articles = allArticles
   .filter((article) => !article.data.draft)
   .sort(
@@ -27,9 +31,9 @@ const shouldRender = publishedArticles.length > 0;
     <div class="blog-section__inner">
       <div class="blog-section__heading">
         <div>
-          <h2 id="blog-section-title">Последни статии</h2>
+          <h2 id="blog-section-title">{t("Последни статии")}</h2>
           <p>
-            Истории и практични идеи за стратегия, комуникация и дигитално присъствие от хората зад VAMO.
+            {t("Истории и практични идеи за стратегия, комуникация и дигитално присъствие от хората зад VAMO.")}
           </p>
         </div>
       </div>

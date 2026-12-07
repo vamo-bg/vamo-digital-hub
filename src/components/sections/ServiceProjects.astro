@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+
 import type { CollectionEntry } from 'astro:content';
 
 import ProjectShowcaseCard from '../ui/ProjectShowcaseCard.astro';
@@ -17,10 +21,10 @@ const [featuredProject, ...supportingProjects] = projects.slice(0, 3);
   <div class="service-projects__shell">
     <header class="service-projects__header">
       <div>
-        <p>Реализирани проекти</p>
-        <h2 id="service-projects-title">Подходът в реална работа</h2>
+        <p>{t("Реализирани проекти")}</p>
+        <h2 id="service-projects-title">{t("Подходът в реална работа")}</h2>
       </div>
-      <a href="/portfolio/">Вижте всички проекти <span aria-hidden="true">→</span></a>
+      <a href={routeHref("/portfolio/", locale)} hreflang={fallbackLanguage("/portfolio/", locale)}>{t("Вижте всички проекти")} <span aria-hidden="true">→</span></a>
     </header>
 
     <div class:list={['service-projects__grid', supportingProjects.length === 0 && 'service-projects__grid--single', supportingProjects.length === 1 && 'service-projects__grid--pair']}>

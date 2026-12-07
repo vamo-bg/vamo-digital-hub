@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { site } from '../../data/site';
 import Stats from '../ui/Stats.astro';
 
@@ -8,8 +12,8 @@ interface Props {
 }
 
 const {
-  title = 'Това е капацитетът, на който можете да разчитате.',
-  closing = 'Това означава, че не експериментирате с бюджета си, а инвестирате в действия с доказан ефект.',
+  title = t("Това е капацитетът, на който можете да разчитате."),
+  closing = t("Това означава, че не експериментирате с бюджета си, а инвестирате в действия с доказан ефект."),
 } = Astro.props;
 
 const metrics = [
@@ -25,7 +29,7 @@ const metrics = [
     <h2 id="capacity-title" class="capacity__title">{title}</h2>
 
     <div class="capacity__stats">
-      <Stats items={metrics} columns={4} align="center" size="compact" />
+      <Stats items={metrics.map((metric) => ({ ...metric, label: t(metric.label) }))} columns={4} align="center" size="compact" />
     </div>
 
     <p class="capacity__closing">{closing}</p>

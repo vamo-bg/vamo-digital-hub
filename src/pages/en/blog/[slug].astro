@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BlogDetailPage from '../../../components/sections/BlogDetailPage.astro';
+import { englishBlogSlugs } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blogEn', ({ data }) => !data.draft);
+  const originals = await getCollection('blog', ({ data }) => !data.draft);
+  const originalIds = new Set(originals.map(({ id }) => id));
+  const translatedIds = new Set(posts.map(({ id }) => id));
+  for (const id of Object.keys(englishBlogSlugs)) {
+    if (!originalIds.has(id) || !translatedIds.has(id)) throw new Error('Missing published article for language pair: ' + id);
+  }
+  return posts.map((post) => {
+    const slug = englishBlogSlugs[post.id];
+    if (!slug) throw new Error('Unpaired English article: ' + post.id);
+    return { params: { slug }, props: { post } };
+  });
+}
+
+const { post } = Astro.props;
+---
+
+<BlogDetailPage post={post} />

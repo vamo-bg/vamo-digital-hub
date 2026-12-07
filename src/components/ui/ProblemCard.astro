@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import type { HomeProblem } from '../../data/home';
 import ProblemNumber from './ProblemNumber.astro';
 
@@ -7,13 +11,13 @@ interface Props extends HomeProblem {}
 const { number, title, linkLabel, href } = Astro.props;
 ---
 
-<a class="problem-card" href={href}>
+<a class="problem-card" href={routeHref(href, locale)} hreflang={fallbackLanguage(href, locale)}>
   <ProblemNumber value={number} class="problem-card__number" />
 
-  <h3 class="problem-card__title">{title}</h3>
+  <h3 class="problem-card__title">{t(title)}</h3>
 
   <span class="problem-card__link" aria-hidden="true">
-    {linkLabel}
+    {t(linkLabel)}
     <span class="problem-card__arrow">→</span>
   </span>
 </a>

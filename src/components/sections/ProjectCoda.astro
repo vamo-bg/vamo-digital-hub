@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import type { CollectionEntry } from 'astro:content';
 
 import Button from '../ui/Button.astro';
@@ -31,12 +35,12 @@ const orderedExperts = [...experts].sort(ivanFirst());
   hasContext && (
     <section class:list={['coda', `coda--${surface}`]} aria-labelledby="project-coda-title">
       <div class="coda__shell">
-        <h2 id="project-coda-title">Зад проекта</h2>
+        <h2 id="project-coda-title">{t("Зад проекта")}</h2>
 
         <div class="coda__grid">
           {client && (
             <div class="coda__client">
-              <h3>Клиент</h3>
+              <h3>{t("Клиент")}</h3>
               <p class="coda__client-name">{client.name}</p>
               {client.description && <p class="coda__client-text">{client.description}</p>}
               {client.website && (
@@ -49,7 +53,7 @@ const orderedExperts = [...experts].sort(ivanFirst());
 
           {orderedExperts.length > 0 && (
             <div class="coda__experts">
-              <h3>Екип</h3>
+              <h3>{t("Екип")}</h3>
               <div class="coda__experts-list">
                 {orderedExperts.map((expert) => <ExpertCard expert={expert} />)}
               </div>
@@ -64,7 +68,7 @@ const orderedExperts = [...experts].sort(ivanFirst());
 <section class:list={['cta', ctaOnDark ? 'cta--dark' : 'cta--light']}>
   <div class="cta__shell">
     <h2>{cta.title}</h2>
-    <Button href={cta.href} size="lg">{cta.label}</Button>
+    <Button href={routeHref(cta.href, locale)} hreflang={fallbackLanguage(cta.href, locale)} size="lg">{cta.label}</Button>
   </div>
 </section>
 

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -29,12 +33,14 @@ const {
   isPreview = false,
 } = Astro.props;
 
+const articlePath = id ? "/blog/" + id + "/" : undefined;
+const targetLanguage = articlePath ? fallbackLanguage(articlePath, locale) : undefined;
 const cover = thumbnail ?? articleCover;
 const coverAlt = thumbnail ? thumbnailAlt ?? title : articleCoverAlt;
 const coverPresentation = thumbnail ? 'cover' : articleCoverPresentation;
 
 const formattedDate = pubDate
-  ? new Intl.DateTimeFormat('bg-BG', {
+  ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bg-BG", {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
@@ -44,25 +50,25 @@ const formattedDate = pubDate
 
 <article class:list={['blog-teaser', `blog-teaser--${variant}`, { 'blog-teaser--preview': isPreview }]}>
   {id && !isPreview ? (
-    <a href={`/blog/${id}/`}>
+    <a href={articlePath ? routeHref(articlePath, locale) : undefined} hreflang={targetLanguage}>
       <div class:list={['blog-teaser__media', { 'blog-teaser__media--placeholder': !cover, 'blog-teaser__media--contain': coverPresentation === 'contain' }]}>
         {cover ? (
           <Image
             src={cover}
-            alt={coverAlt ?? title}
+            alt={t(coverAlt ?? title)}
             widths={[640, 960, 1280]}
             sizes={variant === 'lead' ? '(min-width: 64rem) 55vw, 100vw' : '(min-width: 64rem) 35vw, 100vw'}
             loading="lazy"
           />
-        ) : <span aria-hidden="true">Изображение към статията предстои</span>}
+        ) : <span aria-hidden="true">{t("Изображение към статията предстои")}</span>}
       </div>
       <div class="blog-teaser__content">
         <div class="blog-teaser__meta">
           {formattedDate && <time datetime={pubDate?.toISOString()}>{formattedDate}</time>}
         </div>
-        <h3>{title}</h3>
-        <p>{description}</p>
-        <span class="blog-teaser__action">Прочетете статията <span aria-hidden="true">→</span></span>
+        <h3>{t(title)}</h3>
+        <p>{t(description)}</p>
+        <span class="blog-teaser__action">{t("Прочетете статията")} <span aria-hidden="true">→</span></span>
       </div>
     </a>
   ) : (
@@ -71,21 +77,21 @@ const formattedDate = pubDate
         {cover ? (
           <Image
             src={cover}
-            alt={coverAlt ?? title}
+            alt={t(coverAlt ?? title)}
             widths={[640, 960, 1280]}
             sizes={variant === 'lead' ? '(min-width: 64rem) 55vw, 100vw' : '(min-width: 64rem) 35vw, 100vw'}
             loading="lazy"
           />
-        ) : <span aria-hidden="true">Изображение към статията предстои</span>}
+        ) : <span aria-hidden="true">{t("Изображение към статията предстои")}</span>}
       </div>
       <div class="blog-teaser__content">
-        <span class="blog-teaser__preview-label">Примерно съдържание</span>
+        <span class="blog-teaser__preview-label">{t("Примерно съдържание")}</span>
         <div class="blog-teaser__meta">
           {formattedDate && <time datetime={pubDate?.toISOString()}>{formattedDate}</time>}
         </div>
-        <h3>{title}</h3>
-        <p>{description}</p>
-        <span class="blog-teaser__pending">Статията предстои</span>
+        <h3>{t(title)}</h3>
+        <p>{t(description)}</p>
+        <span class="blog-teaser__pending">{t("Статията предстои")}</span>
       </div>
     </div>
   )}

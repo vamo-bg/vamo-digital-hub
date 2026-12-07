@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -86,11 +90,11 @@ const splitClosing = closingBesideBody && !evidence && Boolean(outcome || result
           <div class="sheet__rail">
             {services.length > 0 && (
               <div class="sheet__rail-group">
-                <h3>Обхват</h3>
+                <h3>{t("Обхват")}</h3>
                 <ul class="sheet__services">
                   {services.map((service) => (
                     <li>
-                      <a href={`/resheniya/${service.id}/`}>{service.title}</a>
+                      <a href={routeHref("/resheniya/" + service.id + "/", locale)}>{service.title}</a>
                     </li>
                   ))}
                 </ul>
@@ -99,7 +103,7 @@ const splitClosing = closingBesideBody && !evidence && Boolean(outcome || result
 
             {goals.length > 0 && (
               <div class="sheet__rail-group">
-                <h3>Цели</h3>
+                <h3>{t("Цели")}</h3>
                 <ul class="sheet__goals">
                   {goals.map((goal) => (
                     <li>
@@ -114,7 +118,7 @@ const splitClosing = closingBesideBody && !evidence && Boolean(outcome || result
 
         {hasWorks && (
           <div class="sheet__works">
-            <h3 class="sheet__works-title">Изпълнено</h3>
+            <h3 class="sheet__works-title">{t("Изпълнено")}</h3>
             <dl>
               {deliverables.map((item) => (
                 <div class="sheet__work">

@@ -1,4 +1,8 @@
 ---
+import { getLocale, localize, routeHref, fallbackLanguage } from "../../lib/i18n";
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 import { getCollection } from 'astro:content';
 
 import { site } from '../../data/site';
@@ -25,12 +29,12 @@ const solutions = allSolutions
   <div class="solutions-section__inner">
     <div class="solutions-section__heading">
       <div>
-        <h2 id="solutions-section-title">Решения според реалната ви нужда</h2>
-        <p>Изберете задачата, която е най-близка до вашата. Ще видите как можем да помогнем.</p>
+        <h2 id="solutions-section-title">{t("Решения според реалната ви нужда")}</h2>
+        <p>{t("Изберете задачата, която е най-близка до вашата. Ще видите как можем да помогнем.")}</p>
       </div>
 
-      <Button href={site.solutionsSection.archiveHref} variant="ghost" size="md">
-        Вижте всички решения
+      <Button href={routeHref(site.solutionsSection.archiveHref, locale)} hreflang={fallbackLanguage(site.solutionsSection.archiveHref, locale)} variant="ghost" size="md">
+        {t("Вижте всички решения")}
       </Button>
     </div>
 

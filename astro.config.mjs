@@ -6,6 +6,11 @@ import { defineConfig, envField } from 'astro/config';
 export default defineConfig({
   site: 'https://vamo.bg',
   output: 'static',
+  i18n: {
+    locales: ['bg', 'en'],
+    defaultLocale: 'bg',
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [
     mdx(),
     sitemap({
