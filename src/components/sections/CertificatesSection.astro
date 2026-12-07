@@ -1,5 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { fallbackLanguage, getLocale, localize, routeHref } from '../../lib/i18n';
+
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
 
 interface Props {
   items: CollectionEntry<'sertifikati'>[];
@@ -26,7 +30,7 @@ const sorted = [...items].sort((a, b) => (a.data.order ?? 99) - (b.data.order ??
 <section class="certificates-section" aria-labelledby="certificates-title">
   <div class="certificates-section__inner">
     <div class="certificates-section__heading">
-      <p class="certificates-section__eyebrow">Документи и доказателства</p>
+      <p class="certificates-section__eyebrow">{t('Документи и доказателства')}</p>
       <h2 id="certificates-title">{title}</h2>
       {intro && <p>{intro}</p>}
     </div>
@@ -34,18 +38,18 @@ const sorted = [...items].sort((a, b) => (a.data.order ?? 99) - (b.data.order ??
       {sorted.map((item) => (
         <article class="certificate-card">
           <div>
-            <p class="certificate-card__issuer">{item.data.issuer}</p>
-            <h3>{item.data.title}</h3>
-            <p>{item.data.description}</p>
+            <p class="certificate-card__issuer">{t(item.data.issuer)}</p>
+            <h3>{t(item.data.title)}</h3>
+            <p>{t(item.data.description)}</p>
           </div>
           <div class="certificate-card__meta">
             {item.data.year && <span>{item.data.year}</span>}
-            <a href={item.data.pdfHref} target="_blank" rel="noreferrer">Виж документа <span aria-hidden="true">↗</span></a>
+            <a href={item.data.pdfHref} target="_blank" rel="noreferrer" hreflang={locale === 'en' ? 'bg' : undefined}>{t('Виж документа')} <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       ))}
     </div>
-    {linkHref && <a class="certificates-section__link" href={linkHref}>{linkLabel} <span aria-hidden="true">→</span></a>}
+    {linkHref && <a class="certificates-section__link" href={routeHref(linkHref, locale)} hreflang={fallbackLanguage(linkHref, locale)}>{linkLabel} <span aria-hidden="true">→</span></a>}
     {archiveHref && (
       <a class="certificates-section__link certificates-section__link--archive" href={archiveHref} target="_blank" rel="noreferrer">
         {archiveLabel} <span aria-hidden="true">↗</span>

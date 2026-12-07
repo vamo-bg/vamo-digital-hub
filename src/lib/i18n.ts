@@ -4,8 +4,9 @@ import { portfolioCopy } from "../data/portfolio.en";
 import { contactCopy } from "../data/contact.en";
 import { blogCopy } from "../data/blog.en";
 import { processCopy } from "../data/process.en";
+import { aboutCopy } from "../data/about.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy };
 
 export type Locale = "bg" | "en";
 
@@ -66,6 +67,7 @@ export const englishBlogSlugs: Readonly<Record<string, string>> = {
 
 const translatedPaths = [
   { bg: '/', en: '/en/' },
+  { bg: '/za-nas/', en: '/en/about/' },
   { bg: '/kak-rabotim/', en: '/en/how-we-work/' },
   { bg: '/resheniya/', en: '/en/solutions/' },
   { bg: '/portfolio/', en: '/en/portfolio/' },
