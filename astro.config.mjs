@@ -32,6 +32,7 @@ export default defineConfig({
           '/en/cookies/',
           '/en/accessibility/',
           '/en/ai-use/',
+          '/en/404/',
           // Стига се до нея само след изпратена форма; самостоятелно не казва нищо.
           '/thanks/',
         ].some((path) => page.endsWith(path)),
