@@ -27,6 +27,11 @@ export default defineConfig({
           '/biskvitki/',
           '/deklaratsiya-za-dostapnost/',
           '/izpolzvane-na-ii/',
+          '/en/terms/',
+          '/en/privacy-policy/',
+          '/en/cookies/',
+          '/en/accessibility/',
+          '/en/ai-use/',
           // Стига се до нея само след изпратена форма; самостоятелно не казва нищо.
           '/thanks/',
         ].some((path) => page.endsWith(path)),

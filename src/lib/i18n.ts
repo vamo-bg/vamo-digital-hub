@@ -115,6 +115,12 @@ const translatedExpertIds = [
 ];
 
 const translatedPaths = [
+  { bg: '/politika-za-poveritelnost/', en: '/en/privacy-policy/' },
+  { bg: '/obshti-usloviya/', en: '/en/terms/' },
+  { bg: '/biskvitki/', en: '/en/cookies/' },
+  { bg: '/redakcionna-politika/', en: '/en/editorial-policy/' },
+  { bg: '/deklaratsiya-za-dostapnost/', en: '/en/accessibility/' },
+  { bg: '/izpolzvane-na-ii/', en: '/en/ai-use/' },
   { bg: '/ekspertna-mrezha/', en: '/en/experts/' },
   { bg: '/', en: '/en/' },
   { bg: '/za-nas/', en: '/en/about/' },

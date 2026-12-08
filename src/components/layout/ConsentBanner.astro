@@ -1,5 +1,5 @@
 ---
-import { getLocale, localize } from "../../lib/i18n";
+import { getLocale, localize, routeHref } from "../../lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -25,7 +25,7 @@ const t = localize(locale);
   <div class="consent__inner">
     <p class="consent__text">
       {t("Използваме бисквитки за анализ на трафика. Без съгласие не се зареждат.")}{' '}
-      <a href="/biskvitki/" hreflang={locale === "en" ? "bg" : undefined}>{t("Политика за бисквитки")}</a>
+      <a href={routeHref('/biskvitki/', locale)}>{t("Политика за бисквитки")}</a>
     </p>
 
     <div class="consent__actions">

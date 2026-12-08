@@ -139,8 +139,8 @@ function human_error(string $code, int $status = 422): void
     $consent = $english
         ? 'I agree that VAMO may use my information to respond to my enquiry.'
         : 'Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването.';
-    $privacy = $english ? 'Privacy policy (in Bulgarian)' : 'Политика за поверителност';
-    $privacy_language = $english ? ' hreflang="bg"' : '';
+    $privacy = $english ? 'Privacy policy' : 'Политика за поверителност';
+    $privacy_url = $english ? '/en/privacy-policy/' : '/politika-za-poveritelnost/';
     $submit = $english ? 'Send enquiry' : 'Изпратете запитването';
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
@@ -154,7 +154,7 @@ function human_error(string $code, int $status = 422): void
     echo '<label>' . $phone_label . '<input type="tel" name="phone" autocomplete="tel" required value="' . $phone . '"></label>';
     echo '<label>' . $details_label . '<textarea name="message">' . $details . '</textarea></label>';
     echo '<div class="trap" aria-hidden="true"><input name="hp_fax" tabindex="-1" autocomplete="off"><input name="hp_website" tabindex="-1" autocomplete="off"><input name="hp_address_3" tabindex="-1" autocomplete="off"></div>';
-    echo '<label class="consent"><input type="checkbox" name="consent" value="1" required' . $checked . '><span>' . $consent . ' <a href="/politika-za-poveritelnost/"' . $privacy_language . '>' . $privacy . '</a></span></label>';
+    echo '<label class="consent"><input type="checkbox" name="consent" value="1" required' . $checked . '><span>' . $consent . ' <a href="' . $privacy_url . '">' . $privacy . '</a></span></label>';
     echo '<button type="submit">' . $submit . '</button></form></main></body></html>';
     exit;
 }

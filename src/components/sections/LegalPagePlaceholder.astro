@@ -1,17 +1,29 @@
 ---
+import { getLocale, homeHref, localize, routeHref } from '../../lib/i18n';
+
 interface Props {
   title: string;
   summary: string;
   contentHeading?: string;
 }
 
-const { title, summary, contentHeading = 'Правна информация' } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = localize(locale);
+const { title, summary, contentHeading = t('Правна информация') } = Astro.props;
+const policies = [
+  { path: '/politika-za-poveritelnost/', label: 'Политика за поверителност' },
+  { path: '/obshti-usloviya/', label: 'Общи условия' },
+  { path: '/biskvitki/', label: 'Бисквитки' },
+  { path: '/redakcionna-politika/', label: 'Редакционна политика' },
+  { path: '/deklaratsiya-za-dostapnost/', label: 'Декларация за достъпност' },
+  { path: '/izpolzvane-na-ii/', label: 'Използване на ИИ' },
+];
 ---
 
 <article class="legal-page">
   <div class="legal-page__crumbs">
-    <nav class="legal-page__shell breadcrumbs" aria-label="Навигация по местоположението">
-      <a href="/">Начало</a>
+    <nav class="legal-page__shell breadcrumbs" aria-label={t('Навигация по местоположението')}>
+      <a href={homeHref(locale)}>{t('Начало')}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{title}</span>
     </nav>
@@ -19,7 +31,7 @@ const { title, summary, contentHeading = 'Правна информация' } =
 
   <header class="legal-page__hero">
     <div class="legal-page__shell">
-      <p class="legal-page__eyebrow">Правна информация</p>
+      <p class="legal-page__eyebrow">{t('Правна информация')}</p>
       <h1>{title}</h1>
       <p>{summary}</p>
     </div>
@@ -28,14 +40,13 @@ const { title, summary, contentHeading = 'Правна информация' } =
   <section class="legal-page__body" aria-labelledby="legal-status-title">
     <div class="legal-page__shell legal-page__grid">
       <div>
-        <nav class="legal-page__nav" aria-label="Правни страници">
-          <p class="legal-page__nav-label">Правни страници</p>
-          <a class:list={{ active: title === 'Политика за поверителност' }} href="/politika-za-poveritelnost/">Политика за поверителност</a>
-          <a class:list={{ active: title === 'Общи условия' }} href="/obshti-usloviya/">Общи условия</a>
-          <a class:list={{ active: title === 'Бисквитки' }} href="/biskvitki/">Бисквитки</a>
-          <a class:list={{ active: title === 'Редакционна политика' }} href="/redakcionna-politika/">Редакционна политика</a>
-          <a class:list={{ active: title === 'Декларация за достъпност' }} href="/deklaratsiya-za-dostapnost/">Декларация за достъпност</a>
-          <a class:list={{ active: title === 'Изявление за прозрачно използване на изкуствен интелект' }} href="/izpolzvane-na-ii/">Използване на ИИ</a>
+        <nav class="legal-page__nav" aria-label={locale === 'en' ? 'Legal pages' : 'Правни страници'}>
+          <p class="legal-page__nav-label">{locale === 'en' ? 'Legal pages' : 'Правни страници'}</p>
+          {policies.map(({ path, label }) => {
+            const href = routeHref(path, locale);
+            const current = Astro.url.pathname === href;
+            return <a class:list={{ active: current }} aria-current={current ? 'page' : undefined} href={href}>{t(label)}</a>;
+          })}
         </nav>
         <h2 id="legal-status-title">{contentHeading}</h2>
       </div>

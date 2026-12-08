@@ -123,8 +123,8 @@ const currentYear = new Date().getFullYear();
             {legalLinks.map((link, index) => (
               <li>
                 <a
-                  href={link.href}
-                  hreflang={locale === "en" ? "bg" : undefined}
+                  href={routeHref(link.href, locale)}
+                  hreflang={fallbackLanguage(link.href, locale)}
                   data-consent-reopen={link.reopensConsent ? '' : undefined}
                 >{t(link.label)}</a>
                 {index < legalLinks.length - 1 && (

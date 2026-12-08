@@ -1,5 +1,5 @@
 ---
-import { getLocale, localize } from "../../lib/i18n";
+import { getLocale, localize, routeHref } from "../../lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -69,7 +69,7 @@ const SALT = 'vamo-bg-zapitvane-';
       <label class="contact-form__consent">
         <input type="checkbox" name="consent" value="1" required />
         <span>
-          {t("Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването.")} <a href="/politika-za-poveritelnost/" hreflang={locale === "en" ? "bg" : undefined}>{t("Политика за поверителност")}{locale === "en" && " (in Bulgarian)"}</a>
+          {t("Съгласен/съгласна съм предоставените данни да бъдат използвани за отговор на запитването.")} <a href={routeHref('/politika-za-poveritelnost/', locale)}>{t("Политика за поверителност")}</a>
         </span>
       </label>
       <button type="submit">{t("Изпратете запитването")}</button>
