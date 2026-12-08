@@ -1,0 +1,16 @@
+export const clientArchiveCopy: Readonly<Record<string, string>> = {
+  "Клиенти — бизнеси и институции": "Clients — businesses and institutions",
+  "Бизнеси, общини и институции, с които VAMO работи по стратегия, комуникация и реализация на проекти.": "Businesses, municipalities and institutions that work with VAMO on strategy, communications and project delivery.",
+  "Хората и организациите, които ни се довериха": "The people and organisations that trust us",
+  "Работим с бизнеси и институции, които търсят ясна дигитална посока и устойчиви резултати.": "We work with businesses and institutions looking for a clear digital direction and lasting results.",
+  "Как работим с клиентите": "How we work with clients",
+  "Партньорство в действие": "Partnership in practice",
+  "Всеки проект има различен контекст. Затова събираме подходящите хора, решения и следващи стъпки около неговата реална цел.": "Each project is different. We bring together the people, services and next steps that fit its goals.",
+  "Организации, с които сме работили": "Organisations we’ve worked with",
+  "Логата и профилите се добавят постепенно, заедно с потвърдена информация за всяко партньорство.": "We add logos and profiles as we confirm the details of each partnership.",
+  "клиента": "clients",
+  "Клиенти на VAMO": "VAMO clients",
+  "В момента подготвяме информация за клиентите си.": "We are preparing information about our clients.",
+  "Партньорствата ни в реална работа": "Our partnerships in practice",
+  "Зад всяко име стои конкретна задача, реализиран проект и измерим резултат.": "Each partnership starts with a brief and leads to a completed project with measurable results.",
+};

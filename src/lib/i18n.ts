@@ -11,8 +11,10 @@ import { startCopy } from "../data/start.en";
 import { referencesCopy } from "../data/references.en";
 import { expertCopy } from "../data/experts.en";
 import { expertArchiveCopy } from "../data/expertArchive.en";
+import { clientsCopy } from "../data/clients.en";
+import { clientArchiveCopy } from "../data/clientArchive.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy, ...expertArchiveCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy, ...expertArchiveCopy, ...clientsCopy, ...clientArchiveCopy };
 
 export type Locale = "bg" | "en";
 
@@ -114,7 +116,40 @@ const translatedExpertIds = [
   'yulia-koyundzhiyska',
 ];
 
+const translatedClientIds = [
+  'alians-za-predpriemachestvo',
+  'baseynova-direktsiya-zapadnobelomorski-raion',
+  'chitalishte-georgi-todorov-belitsa',
+  'chitalishte',
+  'direktsiya-natsionalen-park-pirin',
+  'direktsiya-priroden-park-belasica',
+  'kyustendilska-targovsko-promishlena-palata',
+  'oblastna-administratsiya-blagoevgrad',
+  'oblastna-administratsiya-smolyan',
+  'obshtina-bansko',
+  'obshtina-belitsa',
+  'obshtina-boboshevo',
+  'obshtina-garmen',
+  'obshtina-gotse-delchev',
+  'obshtina-kocherinovo',
+  'obshtina-kresna',
+  'obshtina-petrich',
+  'obshtina-razlog',
+  'obshtina-sandanski',
+  'obshtina-strumyani',
+  'prima-invest',
+  'sdruzhenie-na-yugozapadnite-obshtini',
+  'vamo',
+  'visota',
+  'yugo-zapaden-universitet-neofit-rilski',
+];
+
 const translatedPaths = [
+  { bg: '/klienti/', en: '/en/clients/' },
+  ...translatedClientIds.map((id) => ({
+    bg: '/klienti/' + id + '/',
+    en: '/en/clients/' + id + '/',
+  })),
   { bg: '/politika-za-poveritelnost/', en: '/en/privacy-policy/' },
   { bg: '/obshti-usloviya/', en: '/en/terms/' },
   { bg: '/biskvitki/', en: '/en/cookies/' },

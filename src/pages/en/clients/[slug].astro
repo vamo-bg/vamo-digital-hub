@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import ClientProfilePage from '../../../components/sections/ClientProfilePage.astro';
+
+export async function getStaticPaths() {
+  const clients = await getCollection('clients', ({ data }) => !data.draft);
+  return clients.map((client) => ({ params: { slug: client.id }, props: { client } }));
+}
+
+const { client } = Astro.props;
+---
+
+<ClientProfilePage client={client} />

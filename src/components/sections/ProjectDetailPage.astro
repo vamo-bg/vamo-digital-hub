@@ -315,7 +315,7 @@ const breadcrumbSchema = {
               <dt>{t("Клиент")}</dt>
               <dd>
                 {client ? (
-                  <a href={`/klienti/${client.id}/`} hreflang={fallbackLanguage("/klienti/" + client.id + "/", locale)}>{t(client.data.name)}</a>
+                  <a href={routeHref(`/klienti/${client.id}/`, locale)} hreflang={fallbackLanguage("/klienti/" + client.id + "/", locale)}>{t(client.data.name)}</a>
                 ) : (
                   clientId
                 )}
