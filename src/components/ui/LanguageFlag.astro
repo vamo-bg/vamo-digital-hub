@@ -1,0 +1,35 @@
+---
+import type { Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{locale === 'bg' ? (
+  <svg class="language-flag" viewBox="0 0 30 18" aria-hidden="true" focusable="false">
+    <path fill="#fff" d="M0 0h30v18H0z" />
+    <path fill="#00966e" d="M0 6h30v6H0z" />
+    <path fill="#d62612" d="M0 12h30v6H0z" />
+  </svg>
+) : (
+  <svg class="language-flag" viewBox="0 0 60 36" aria-hidden="true" focusable="false">
+    <path fill="#012169" d="M0 0h60v36H0z" />
+    <path stroke="#fff" stroke-width="7" d="M0 0l60 36M60 0L0 36" />
+    <path fill="#c8102e" d="M0 0h3l27 16v2zM60 0v2L32 19l-2-1zM60 36h-3L30 20v-2zM0 36v-2l28-17 2 1z" />
+    <path stroke="#fff" stroke-width="12" d="M30 0v36M0 18h60" />
+    <path stroke="#c8102e" stroke-width="7" d="M30 0v36M0 18h60" />
+  </svg>
+)}
+
+<style>
+  .language-flag {
+    display: block;
+    flex: none;
+    inline-size: var(--space-6);
+    border-radius: var(--radius-control);
+    outline: 1px solid var(--color-border-strong);
+  }
+</style>

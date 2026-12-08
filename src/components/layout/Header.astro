@@ -1,5 +1,6 @@
 ---
 import { getLocale, localize, homeHref, routeHref, getTranslatedPaths, fallbackLanguage } from "../../lib/i18n";
+import LanguageFlag from '../ui/LanguageFlag.astro';
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -98,7 +99,11 @@ const isCurrent = (href: string) => href === homeHref(locale) ? currentPath === 
     </nav>
 
     <div class="site-header__actions">
-      {alternatePath && <a class="site-header__language" href={alternatePath} hreflang={alternateLocale} lang={alternateLocale} aria-label={locale === "en" ? "Български" : "English"}>{locale === "en" ? "BG" : "EN"}</a>}
+      {alternatePath && (
+        <a class="site-header__language" href={alternatePath} hreflang={alternateLocale} lang={alternateLocale} aria-label={locale === 'en' ? 'Български' : 'English'}>
+          <LanguageFlag locale={alternateLocale} />
+        </a>
+      )}
       <Button class="site-header__cta" href={routeHref(ctaHref, locale)} hreflang={fallbackLanguage(ctaHref, locale)} size="sm">{ctaLabel}</Button>
     </div>
 

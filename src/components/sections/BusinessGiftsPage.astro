@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 
 import ContactForm from '../../components/ui/ContactForm.astro';
 import Button from '../../components/ui/Button.astro';
+import LanguageFlag from '../ui/LanguageFlag.astro';
 import CataloguesSection from '../../components/sections/CataloguesSection.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CheckMark from '../../components/ui/CheckMark.astro';
@@ -215,7 +216,10 @@ const partners = [
           </Button>
           <Button href="#catalog" variant="ghost" size="lg" class="gifts-hero__secondary">{t("Разгледайте каталога")}</Button>
         </div>
-        <a class="gifts-hero__language" href={routeHref('/biznes-podaratsi/', english ? 'bg' : 'en')} hreflang={english ? 'bg' : 'en'} lang={english ? 'bg' : 'en'}>{english ? 'Български' : 'English'}</a>
+        <a class="gifts-hero__language" href={routeHref('/biznes-podaratsi/', english ? 'bg' : 'en')} hreflang={english ? 'bg' : 'en'} lang={english ? 'bg' : 'en'}>
+          <LanguageFlag locale={english ? 'bg' : 'en'} />
+          {english ? 'Български' : 'English'}
+        </a>
         <a class="gifts-hero__home" href={homeHref(locale)} aria-label={t("VAMO — към началната страница")}>
           <Image class="gifts-hero__logo" src={vamoWhiteLogo} alt="" width={1200} height={360} widths={[180, 360]} sizes="200px" loading="eager" />
         </a>
@@ -505,7 +509,7 @@ const partners = [
   .gifts-hero__body{max-width:70ch;margin-block-start:var(--space-5);color:var(--color-text-inverse);font-size:1.125rem;line-height:1.65;text-wrap:pretty}
   .gifts-hero__body strong{font-weight:700}
   .gifts-hero__home{display:block;width:12rem;margin-block-start:var(--space-6);border-radius:var(--radius-control)}
-  .gifts-hero__language{display:inline-flex;align-items:center;min-block-size:2.75rem;color:var(--color-text-inverse);text-decoration:underline}
+  .gifts-hero__language{display:inline-flex;align-items:center;gap:var(--space-2);min-block-size:2.75rem;color:var(--color-text-inverse);text-decoration:underline}
   .gifts-hero__logo{width:100%;height:auto}
   .gifts-hero__features{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3) var(--space-4);margin:var(--space-6) 0 0;padding:0;list-style:none;color:var(--color-text-inverse);font-size:.8125rem;line-height:1.4;letter-spacing:.03em}
   .gifts-hero__features li{display:inline-flex;align-items:center;gap:var(--space-2)}
