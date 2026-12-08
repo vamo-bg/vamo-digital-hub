@@ -1,5 +1,5 @@
 ---
-import { getLocale, localize } from "../../lib/i18n";
+import { getLocale, localize, routeHref } from "../../lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const t = localize(locale);
@@ -48,7 +48,7 @@ const experts = (await getCollection('eksperti'))
         <p>{description}</p>
       </div>
 
-      <Button href={site.expertNetwork.archiveHref} hreflang={locale === "en" ? "bg" : undefined} variant="primary" size="md">
+      <Button href={routeHref(site.expertNetwork.archiveHref, locale)} variant="primary" size="md">
         {t("Вижте всички експерти")}
       </Button>
     </div>

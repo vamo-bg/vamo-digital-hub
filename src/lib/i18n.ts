@@ -10,8 +10,9 @@ import { certificatesCopy } from "../data/certificates.en";
 import { startCopy } from "../data/start.en";
 import { referencesCopy } from "../data/references.en";
 import { expertCopy } from "../data/experts.en";
+import { expertArchiveCopy } from "../data/expertArchive.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy, ...expertArchiveCopy };
 
 export type Locale = "bg" | "en";
 
@@ -114,6 +115,7 @@ const translatedExpertIds = [
 ];
 
 const translatedPaths = [
+  { bg: '/ekspertna-mrezha/', en: '/en/experts/' },
   { bg: '/', en: '/en/' },
   { bg: '/za-nas/', en: '/en/about/' },
   { bg: '/misiya/', en: '/en/mission/' },

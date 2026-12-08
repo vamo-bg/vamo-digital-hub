@@ -7,12 +7,12 @@ import { Image } from 'astro:assets';
 import { getEntry, type CollectionEntry } from 'astro:content';
 
 interface Props {
-  expert: CollectionEntry<'eksperti'>;
+  expert: CollectionEntry<'eksperti'> | CollectionEntry<'expertsEn'>;
 }
 
 const { expert } = Astro.props;
 const profilePath = `/ekspertna-mrezha/${expert.id}/`;
-const translatedExpert = locale === 'en' ? await getEntry('expertsEn', expert.id) : undefined;
+const translatedExpert = locale === 'en' && expert.collection === 'eksperti' ? await getEntry('expertsEn', expert.id) : undefined;
 const profile = translatedExpert?.data.active && !translatedExpert.data.draft ? translatedExpert : expert;
 const { name, role, shortBio, photo, photoAlt } = profile.data;
 ---
