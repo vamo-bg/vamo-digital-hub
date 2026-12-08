@@ -3,6 +3,9 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 import Button from '../ui/Button.astro';
+import { getLocale, localize } from '../../lib/i18n';
+
+const t = localize(getLocale(Astro.currentLocale));
 
 export interface CatalogueItem {
   label: string;
@@ -28,8 +31,8 @@ interface Props {
 const {
   items,
   id = 'catalog',
-  eyebrow = 'Каталози',
-  title = 'Разгледайте каталозите',
+  eyebrow = t('Каталози'),
+  title = t('Разгледайте каталозите'),
   intro,
   note,
   noteHref,
@@ -69,7 +72,7 @@ const {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Отворете каталога <span aria-hidden="true">↗</span>
+              {t('Отворете каталога')} <span aria-hidden="true">↗</span>
             </Button>
           </div>
         </li>

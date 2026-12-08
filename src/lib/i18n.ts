@@ -14,8 +14,9 @@ import { expertArchiveCopy } from "../data/expertArchive.en";
 import { clientsCopy } from "../data/clients.en";
 import { clientArchiveCopy } from "../data/clientArchive.en";
 import { sitemapCopy } from "../data/sitemap.en";
+import { giftsCopy } from "../data/gifts.en";
 
-const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy, ...expertArchiveCopy, ...clientsCopy, ...clientArchiveCopy, ...sitemapCopy };
+const englishStrings = { ...englishCopy, ...solutionsCopy, ...portfolioCopy, ...contactCopy, ...blogCopy, ...processCopy, ...aboutCopy, ...missionCopy, ...certificatesCopy, ...startCopy, ...referencesCopy, ...expertCopy, ...expertArchiveCopy, ...clientsCopy, ...clientArchiveCopy, ...sitemapCopy, ...giftsCopy };
 
 export type Locale = "bg" | "en";
 
@@ -146,6 +147,7 @@ const translatedClientIds = [
 ];
 
 const translatedPaths = [
+  { bg: '/biznes-podaratsi/', en: '/en/corporate-gifts/' },
   { bg: '/karta-na-sayta/', en: '/en/sitemap/' },
   { bg: '/klienti/', en: '/en/clients/' },
   ...translatedClientIds.map((id) => ({
